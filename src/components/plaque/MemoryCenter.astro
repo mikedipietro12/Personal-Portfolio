@@ -1,0 +1,23 @@
+---
+import { memoryCenter, memoryCenterRest } from '../../config/site';
+// Each line is spread letter by letter to the same width, so the three lines form a square (like L O G I C on the plaque).
+const lines = memoryCenter.lines.map((line) => Array.from(line.toUpperCase()));
+---
+<section class="memory-center" style={`--rest: ${memoryCenterRest}`} aria-labelledby="mc-title" aria-describedby="mc-desc">
+  <div class="slab">
+    <div class="name-box">
+      <h1 class="name" id="mc-title">
+        <span class="visually-hidden">{memoryCenter.lines.join(' ')}</span>
+        <span class="name-square" aria-hidden="true">
+          {lines.map((letters) => (
+            <span class="name-line">{letters.map((ch) => <span>{ch}</span>)}</span>
+          ))}
+        </span>
+      </h1>
+    </div>
+    <div class="fine">
+      {memoryCenter.finePrint.map((block) => <p class="fine-print">{block}</p>)}
+    </div>
+    <span class="visually-hidden" id="mc-desc">{memoryCenter.plainLine}</span>
+  </div>
+</section>

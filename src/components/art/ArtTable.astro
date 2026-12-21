@@ -1,0 +1,104 @@
+---
+// The Art page table: one stack per work, from `artWorks` in src/config/site.ts.
+// The finished piece sits on top, process underneath, and the write-up is a placard that rides at the end of the
+// drawer. Behaviour lives in src/scripts/art-table.ts, styles in src/styles/art-table.css.
+// Without JavaScript the works simply list one after another, every piece and write-up visible.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { artWorks } from '../../config/site';
+import '../../styles/art-table.css';
+
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/images/illustration/*.{png,jpg,jpeg,webp}',
+  { eager: true },
+);
+const WIDTHS = [400, 800, 1200, 1800, 2400];
+
+const works = await Promise.all(
+  artWorks.map(async (work) => ({
+    ...work,
+    pieces: await Promise.all(
+      work.pieces.map(async (piece) => {
+        const src = files[`../../assets/images/illustration/${piece.image}`]?.default;
+        if (!src) throw new Error(`Art page: no image "${piece.image}" in src/assets/images/illustration/`);
+        const widths = WIDTHS.filter((w) => w < src.width).concat(src.width);
+        const image = await getImage({ src, widths, format: 'webp' });
+        return { ...piece, width: src.width, height: src.height, src: image.src, srcset: image.srcSet.attribute };
+      }),
+    ),
+  })),
+);
+const count = (n: number) => `${n} ${n === 1 ? 'piece' : 'pieces'}`;
+
+// The write-up cut into plain text and links: each `writeupLinks` entry links its text's first match.
+type Part = string | { text: string; href: string };
+function linkUp(writeup: string, links: { text: string; href: string }[] = []): Part[] {
+  let parts: Part[] = [writeup];
+  for (const link of links) {
+    const at = parts.findIndex((p) => typeof p === 'string' && p.includes(link.text));
+    if (at < 0) throw new Error(`Art page: "${link.text}" is not in the write-up it should link`);
+    const p = parts[at] as string;
+    const i = p.indexOf(link.text);
+    parts.splice(at, 1, p.slice(0, i), link, p.slice(i + link.text.length));
+  }
+  return parts.filter((p) => p !== '');
+}
+---
+<div class="art-table" data-art-table>
+  {works.map((work) => (
+    <div class="art-stack" data-work={work.id} data-title={work.title} data-kind={work.kind ?? ''}>
+      {work.pieces.map((piece, i) => (
+        <button
+          type="button"
+          class="art-card"
+          data-index={i}
+          data-caption={piece.caption}
+          data-note={piece.note}
+          data-w={piece.width}
+          data-h={piece.height}
+        >
+          <img
+            src={piece.src}
+            srcset={piece.srcset}
+            sizes="(min-width: 45rem) 240px, 160px"
+            alt={piece.alt}
+            width={piece.width}
+            height={piece.height}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </button>
+      ))}
+      <section class="art-placard" aria-labelledby={`art-${work.id}`}>
+        <h2 id={`art-${work.id}`} class="caps-title art-placard-title">{work.title}</h2>
+        <p class="fine-print">{[work.kind, work.year, count(work.pieces.length)].filter(Boolean).join(' · ')}</p>
+        {work.with && <p class="plain-line art-placard-with">With {work.with}</p>}
+        <p class="plain-line">
+          {linkUp(work.writeup, work.writeupLinks).map((part) =>
+            typeof part === 'string' ? part : <a href={part.href}>{part.text}</a>)}
+        </p>
+        <button type="button" class="art-back" data-art-back>← Back to the table</button>
+      </section>
+      <div class="art-label" aria-hidden="true">
+        <span class="caps-title">{work.title}</span>
+      </div>
+    </div>
+  ))}
+
+  <div class="art-veil" data-art-veil></div>
+  <div class="art-caption" data-art-caption>
+    <p class="caps-title art-caption-title" data-art-caption-title></p>
+    <p class="plain-line" data-art-caption-line></p>
+    <p class="plain-line art-caption-note" id="art-caption-note" data-art-caption-note hidden></p>
+    <div class="art-caption-actions">
+      <button type="button" class="art-button" data-art-step="-1" aria-label="Previous piece">←</button>
+      <button type="button" class="art-button" data-art-put-down>Put down</button>
+      <button type="button" class="art-button" data-art-step="1" aria-label="Next piece">→</button>
+    </div>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-art-status></p>
+</div>
+
+<script>
+  import '../../scripts/art-table';
+</script>

@@ -1,0 +1,22 @@
+---
+// A Design & Art page: the static bar at the top, then the page's contents (designed later, round 2).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionBar from './SectionBar.astro';
+import { designPaths } from '../config/site';
+
+interface Props {
+  index: 0 | 1;
+  /** Contents run edge to edge under the bar (the Art table), with no page padding. */
+  flush?: boolean;
+}
+const path = designPaths[Astro.props.index];
+const { flush = false } = Astro.props;
+---
+<BaseLayout title={path.label} description={path.description}>
+  <SectionBar label={path.label} bar={path.bar} />
+  <div class:list={['section-body', { 'section-body--flush': flush }]}>
+    <slot>
+      <p class="plain-line">{path.description}. Contents arriving. Please stand by.</p>
+    </slot>
+  </div>
+</BaseLayout>

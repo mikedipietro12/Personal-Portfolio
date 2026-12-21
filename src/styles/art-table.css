@@ -1,0 +1,139 @@
+/*
+ * Art page table (src/components/art/ArtTable.astro, behaviour in src/scripts/art-table.ts).
+ * Until the script marks the table ready, works list one after another (also the no-JavaScript view).
+ */
+
+/* ── before the script runs: a plain list ── */
+.art-table:not([data-ready]) {
+  display: grid;
+  gap: var(--space-6);
+  padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 4vw, 4rem);
+}
+.art-table:not([data-ready]) .art-stack { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.art-table:not([data-ready]) .art-card { padding: 0; border: 0; background: none; cursor: default; }
+.art-table:not([data-ready]) .art-card img { height: clamp(10rem, 24vw, 18rem); width: auto; }
+.art-table:not([data-ready]) .art-placard { flex: 1 1 18rem; max-width: 22rem; }
+.art-table:not([data-ready]) :is(.art-label, .art-veil, .art-caption, .art-back) { display: none; }
+
+/* ── the table ── */
+.art-table[data-ready] {
+  position: relative;
+  isolation: isolate; /* the cards' stacking stays under the sticky ART bar */
+  overflow: clip; /* not hidden: a hidden box can still be scrolled by focus, which slid the table under the bar */
+  background: var(--color-bg);
+}
+.art-table[data-ready] .art-stack { display: contents; }
+
+/* Every piece is laid out at one size and moved, turned and scaled into place by the script */
+.art-table[data-ready] .art-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 0;
+  background: #f4f2ee; /* paper, while an image loads */
+  transform-origin: center;
+  cursor: pointer;
+  /* hairline edge so sheets read apart in a stack, at a steady width whatever the scale */
+  box-shadow: 0 0 0 calc(1px / var(--s, 1)) rgb(22 22 22 / 0.22);
+}
+.art-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.art-table[data-ready] .art-card:focus-visible {
+  outline: calc(3px / var(--s, 1)) solid var(--color-focus);
+  outline-offset: calc(4px / var(--s, 1));
+}
+/* In the drawer, hovering a piece draws the 2px ink keyline */
+.art-table[data-state='open'] .art-card:not([inert]):hover {
+  box-shadow: 0 0 0 calc(var(--keyline) / var(--s, 1)) var(--color-ink);
+}
+
+/* The write-up: a museum placard, like the Design page's */
+.art-placard {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--keyline) solid var(--color-ink);
+}
+.art-table[data-ready] .art-placard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 260px;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 1px rgb(22 22 22 / 0.18);
+  transform-origin: center;
+  opacity: 0;
+}
+.art-placard-title { font-size: 1.0625rem; }
+.art-placard-with { color: var(--color-ink-muted); }
+
+.art-back,
+.art-button {
+  justify-self: start;
+  min-height: 2.25rem;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-weight: var(--weight-demi);
+  font-size: var(--text-plain);
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: var(--keyline) solid var(--color-ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color 200ms var(--ease-drawer), color 200ms var(--ease-drawer);
+}
+.art-back:hover,
+.art-back:focus-visible,
+.art-button:hover,
+.art-button:focus-visible { background: var(--color-ink); color: var(--color-bg); }
+
+/* Name and kind under each stack */
+.art-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 150;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.art-label .caps-title { font-size: 0.8125rem; letter-spacing: 0.24em; }
+
+/* A lifted piece: the table goes quiet behind it */
+.art-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 400;
+  background: rgb(255 255 255 / 0.94);
+  opacity: 0;
+  pointer-events: none;
+}
+.art-veil[data-on='true'] { opacity: 1; pointer-events: auto; cursor: zoom-out; }
+.art-caption {
+  position: absolute;
+  left: 50%;
+  z-index: 510;
+  width: min(34rem, calc(100% - 2rem));
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-reveal) linear, visibility 0s linear var(--dur-reveal);
+}
+.art-caption[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-reveal) linear, visibility 0s;
+}
+.art-caption-title { font-size: 0.9375rem; }
+.art-caption-note { max-width: 30rem; }
+.art-caption-actions { display: flex; gap: var(--space-2); }
+.art-caption-actions .art-button { margin-top: var(--space-2); }

@@ -1,0 +1,174 @@
+---
+// Taste test: placeholders inside the open Design & Art panel on the homepage, hinting at what each page holds.
+// Lab only (see src/pages/lab/). The real plaque is rendered as-is; src/lab/design-art.ts holds the panel open and
+// slots the chosen option into each column, between the description and the arrow.
+// Content comes from site.ts (designWorks, artWorks), so the options show the real work.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Plaque from '../components/plaque/Plaque.astro';
+import { designWorks, artWorks } from '../config/site';
+
+const programs = import.meta.glob<{ default: ImageMetadata }>('../assets/images/programs/*.{png,jpg,jpeg,webp}', { eager: true });
+const illustration = import.meta.glob<{ default: ImageMetadata }>('../assets/images/illustration/*.{png,jpg,jpeg,webp}', { eager: true });
+
+async function thumb(src: ImageMetadata, width = 360) {
+  const img = await getImage({ src, width: Math.min(width, src.width), format: 'webp' });
+  return { src: img.src, w: src.width, h: src.height };
+}
+const shots = await Promise.all(designWorks.map((w) => thumb(programs[`../assets/images/programs/${w.shots[0].image}`].default)));
+const covers = await Promise.all(artWorks.map((w) => thumb(illustration[`../assets/images/illustration/${w.pieces[0].image}`].default, 240)));
+const pieceCounts = artWorks.map((w) => Math.min(w.pieces.length, 3));
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+const options = [
+  ['miniature', '1 · Miniature'],
+  ['sketch', '2 · Sketch'],
+  ['strip', '3 · Contact strip'],
+  ['index', '4 · Index'],
+] as const;
+
+// Four stacks are enough to say "a table of stacks" at this size
+const table = covers.slice(0, 4).map((c, i) => ({ ...c, sheets: pieceCounts[i] }));
+---
+<BaseLayout title="Design & Art placeholders taste test">
+  <Plaque />
+
+  <!-- 1 · Miniature: each page in small. Design = one exhibit (screenshot + placard). Art = a few real stacks. -->
+  <template data-ph="miniature-design">
+    <div class="ph ph-mini-design" aria-hidden="true">
+      <img src={shots[0].src} alt="" class="ph-shot" />
+      <span class="ph-placard"><i class="ph-rule"></i><i class="ph-line ph-line--title"></i><i class="ph-line"></i><i class="ph-line ph-line--short"></i></span>
+    </div>
+  </template>
+  <template data-ph="miniature-art">
+    <div class="ph ph-mini-art" aria-hidden="true">
+      {table.map((c, i) => (
+        <span class="ph-stack" style={`--ar: ${c.w / c.h}; --dy: ${[4, -6, 8, -2][i]}px`}>
+          {Array.from({ length: c.sheets - 1 }, (_, k) => <i class="ph-sheet" style={`--k: ${c.sheets - 1 - k}`}></i>)}
+          <img src={c.src} alt="" />
+        </span>
+      ))}
+    </div>
+  </template>
+
+  <!-- 2 · Sketch: the same two compositions drawn in keylines only, like the SOEV preview's sketch of its homepage -->
+  <template data-ph="sketch-design">
+    <div class="ph ph-sketch ph-mini-design" aria-hidden="true">
+      <span class="ph-browser"><i class="ph-bar"></i><i class="ph-block ph-block--hero"></i><i class="ph-block"></i><i class="ph-block"></i><i class="ph-block"></i></span>
+      <span class="ph-placard"><i class="ph-rule"></i><i class="ph-line ph-line--title"></i><i class="ph-line"></i><i class="ph-line ph-line--short"></i></span>
+    </div>
+  </template>
+  <template data-ph="sketch-art">
+    <div class="ph ph-sketch ph-mini-art" aria-hidden="true">
+      {table.map((c, i) => (
+        <span class="ph-stack" style={`--ar: ${c.w / c.h}; --dy: ${[4, -6, 8, -2][i]}px`}>
+          {Array.from({ length: c.sheets - 1 }, (_, k) => <i class="ph-sheet" style={`--k: ${c.sheets - 1 - k}`}></i>)}
+          <i class="ph-face"></i>
+        </span>
+      ))}
+    </div>
+  </template>
+
+  <!-- 3 · Contact strip: a row of the real work, cropped. Count in fine print below. -->
+  <template data-ph="strip-design">
+    <div class="ph ph-strip ph-strip--design" aria-hidden="true">
+      <span class="ph-row">{shots.map((s) => <img src={s.src} alt="" />)}</span>
+      <span class="fine-print ph-count">{designWorks.length} exhibits</span>
+    </div>
+  </template>
+  <template data-ph="strip-art">
+    <div class="ph ph-strip ph-strip--art" aria-hidden="true">
+      <span class="ph-row">{covers.slice(0, 7).map((c) => <img src={c.src} alt="" />)}</span>
+      <span class="fine-print ph-count">{artWorks.length} works on the table</span>
+    </div>
+  </template>
+
+  <!-- 4 · Index: no pictures. A big count and the contents in justified fine print, like the plaque. -->
+  <template data-ph="index-design">
+    <div class="ph ph-index" aria-hidden="true">
+      <span class="caps-title ph-num">{pad2(designWorks.length)}</span>
+      <span class="fine-print ph-list">{designWorks.map((w) => w.title).join('\u00a0· ')}</span>
+    </div>
+  </template>
+  <template data-ph="index-art">
+    <div class="ph ph-index" aria-hidden="true">
+      <span class="caps-title ph-num">{pad2(artWorks.length)}</span>
+      <span class="fine-print ph-list">{artWorks.map((w) => w.title).join('\u00a0· ')}</span>
+    </div>
+  </template>
+
+  <div class="lab-switch" role="group" aria-label="Placeholder option">
+    {options.map(([value, text]) => (
+      <button type="button" class="lab-option" data-option={value} aria-pressed="false">{text}</button>
+    ))}
+    <button type="button" class="lab-option lab-hold" data-hold aria-pressed="true">Hold open</button>
+  </div>
+</BaseLayout>
+
+<script>
+  import './design-art';
+</script>
+
+<style is:global>
+  /* ── switcher (lab chrome) ── */
+  .lab-switch {
+    position: fixed; left: 50%; bottom: 1.25rem; translate: -50% 0; z-index: 300;
+    display: flex; gap: 0.5rem; padding: 0.5rem; background: #fff; border: 2px solid var(--color-ink);
+  }
+  .lab-option {
+    font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.5rem 0.75rem; background: #fff; color: var(--color-ink); border: 1px solid var(--color-ink); cursor: pointer;
+  }
+  .lab-option[aria-pressed='true'] { background: var(--color-ink); color: #fff; }
+  .lab-option:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+  /* ── placeholders: they sit between the description and the arrow, and fill what's left ── */
+  .path .ph { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; margin-block: var(--space-2); }
+  .path--a .ph { justify-content: flex-end; }
+  .path--b .ph { justify-content: flex-start; }
+  .path .ph img { display: block; }
+
+  /* 1 · Miniature (and 2 · Sketch shares its layout) */
+  .ph-mini-design { align-items: flex-end; gap: 10px; }
+  .ph-shot { height: 100%; max-height: 100px; width: auto; max-width: 62%; object-fit: cover; object-position: top; border: 1.5px solid var(--color-ink); }
+  .ph-placard { width: 30%; max-width: 92px; display: grid; gap: 5px; align-content: end; padding-bottom: 2px; }
+  .ph-placard i { display: block; height: 2px; background: var(--color-ink); }
+  .ph-placard .ph-rule { height: 2px; margin-bottom: 4px; }
+  .ph-placard .ph-line { height: 1px; background: var(--color-ink-muted); }
+  .ph-placard .ph-line--title { height: 3px; width: 70%; background: var(--color-ink); }
+  .ph-placard .ph-line--short { width: 55%; }
+
+  .ph-mini-art { align-items: center; gap: 26px; padding-inline: 6px; }
+  .ph-stack { position: relative; height: 64px; aspect-ratio: var(--ar); max-width: 84px; translate: 0 var(--dy); }
+  .ph-stack img, .ph-stack .ph-face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; outline: 1px solid rgb(0 0 0 / 0.18); }
+  .ph-sheet { position: absolute; inset: 0; background: #f4f2ee; outline: 1px solid rgb(0 0 0 / 0.22); translate: calc(var(--k) * 4px) calc(var(--k) * 4px); }
+
+  /* 2 · Sketch: keylines only, in the column's own colour */
+  .ph-sketch { --line: var(--col); }
+  .ph-browser { position: relative; height: 100%; max-height: 100px; aspect-ratio: 16 / 10; border: 1.5px solid var(--line); display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 9px 1.3fr 1fr; gap: 6px; padding: 0 8px 8px; }
+  .ph-browser .ph-bar { grid-column: 1 / -1; margin-inline: -8px; border-bottom: 1.5px solid var(--line); }
+  .ph-browser .ph-block { border: 1px solid var(--line); }
+  .ph-browser .ph-block--hero { grid-column: 1 / -1; }
+  .ph-sketch .ph-placard i { background: var(--line); }
+  .ph-sketch .ph-placard .ph-line { opacity: 0.6; }
+  .ph-sketch .ph-sheet { background: #fff; outline: 1.5px solid var(--line); }
+  .ph-sketch .ph-face { background: #fff; outline: 1.5px solid var(--line); }
+  .ph-sketch .ph-face::after { content: ''; position: absolute; inset: 22% 26%; border: 1px solid var(--line); opacity: 0.6; }
+
+  /* 3 · Contact strip */
+  .path .ph.ph-strip { flex-direction: column; justify-content: flex-end; gap: 6px; }
+  .path--a .ph-strip { align-items: flex-end; }
+  .ph-row { display: flex; gap: 6px; }
+  .ph-strip--design img { height: 72px; width: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border: 1px solid var(--color-ink); }
+  .ph-strip--art img { height: 52px; width: 52px; object-fit: cover; }
+  .ph-count { font-size: 0.6875rem; color: var(--color-ink-muted); text-align: inherit; }
+
+  /* 4 · Index */
+  .path .ph.ph-index { flex-direction: column; justify-content: flex-end; gap: 6px; }
+  .path--a .ph-index { align-items: flex-end; text-align: right; }
+  .ph-num { font-size: 2.75rem; line-height: 1; letter-spacing: 0.12em; color: var(--col); }
+  .path--a .ph-num { margin-right: -0.12em; } /* the tracking after the last digit */
+  .ph-list { max-width: 22rem; font-size: 0.6875rem; color: var(--color-ink); }
+  .path--a .ph-list { text-align-last: right; }
+</style>

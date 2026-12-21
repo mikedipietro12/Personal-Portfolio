@@ -1,0 +1,104 @@
+/*
+ * Design tokens: MIKECLDI Memory Center
+ * Source: design/designpowers/taste/2026-12-15-memory-center-taste.md
+ * Components only use these variables.
+ */
+:root {
+  /* colour: one red thing */
+  --color-bg: #ffffff;
+  --color-ink: #161616;          /* 18.1:1 on white */
+  --color-ink-muted: #4a4a4a;    /* 8.9:1 on white */
+  --color-red: #c4161c;          /* signal red: white on red 6.0:1; red on white 6.0:1 */
+  --color-on-red: #ffffff;
+  --color-focus: #161616;
+
+  /* HAL-style tag on the Design & Art panel (user request): white text 4.7:1 on blue, 21:1 on black */
+  --color-tag-blue: #2378b8;
+  --color-tag-black: #000000;
+
+  /* The plaque on a wall (user pick 2026-12-17, from /lab/plaque-wall): pale painted wall, white acrylic plate,
+     no visible mount, soft room light from the upper left. The only shadows on the site. */
+  --color-wall: #e4e3df;
+  --wall-image: radial-gradient(ellipse 120% 90% at 50% 15%, #f2f1ed, #d9d8d3);
+  --light-wall: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.07));
+  --wall-margin: clamp(0.75rem, 2vmin, 1.75rem); /* least wall showing around the plate */
+  --plate-w: 92vw;  /* plate size as a share of the screen (user pick from the lab sliders, 2026-12-17) */
+  --plate-h: 52dvh; /* never under 28rem, so the panels keep room for their contents */
+  --color-plate: #fdfdfc;
+  --plate-pad: clamp(8px, 0.75%, 14px);          /* plate edge to the outer boxes */
+  --plate-pad-stack: 1rem 0.75rem;               /* phones */
+  --plate-sheen: linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 30%, rgb(0 0 0 / 0) 75%, rgb(0 0 0 / 0.025));
+  --light-plate: linear-gradient(165deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 32%, rgb(0 0 0 / 0) 72%, rgb(0 0 0 / 0.04));
+  /* 6mm of acrylic: its edge shows on the right and bottom */
+  --plate-edge: inset 0 0 0 1px rgb(255 255 255 / 0.95), 1px 1px 0 #e6e6e4, 2px 2px 0 #dededc, 3px 3px 0 #d6d6d4, 4px 4px 0 #cfcfcd, 5px 5px 0 #c8c8c6;
+  --plate-shadow: 0 1px 3px rgb(0 0 0 / 0.14), 0 16px 28px -14px rgb(0 0 0 / 0.3);
+
+  /* SOEV colours: only inside the SOEV preview and its door */
+  --soev-blue: #8edcee;
+  --soev-red: #fd696c;
+  --soev-green: #b2fdb5;
+  --soev-yellow: #ffeea1;
+
+  /* type: Futura PT (Adobe kit), then local Futura, then cousins */
+  --font-body: 'futura-pt', Futura, 'Jost', 'Century Gothic', system-ui, sans-serif;
+  --font-display: 'futura-pt-bold', 'futura-pt', Futura, 'Jost', 'Century Gothic', system-ui, sans-serif;
+  --font-condensed: 'futura-pt-condensed', 'futura-pt', Futura, 'Jost', system-ui, sans-serif; /* the DESIGN | ART tag */
+  --font-fine: var(--font-body);
+  --weight-book: 400;
+  --weight-light: 300; /* Futura PT Light: the Writing farewell, the Design and Art page titles */
+  --weight-demi: 600;  /* Futura PT Demi: fine print */
+  --weight-bold: 700;
+
+  --track-name: 0.45em;   /* L O G I C */
+  --track-title: 0.32em;  /* panel titles */
+  --track-fine: 0.06em;   /* fine print */
+
+  --text-fine: 0.8125rem;  /* 13px */
+  --text-plain: 0.9375rem; /* 15px */
+  --text-base: 1rem;
+
+  /* space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
+  --panel-pad: 1.25rem;    /* the one inner margin */
+  --plaque-gap: 0.75rem;
+
+  /* lines and shape: ruled, not rounded */
+  --keyline: 2px;
+  --radius: 0;
+
+  /* motion: quiet drawer glide */
+  --ease-drawer: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-drawer: 600ms;
+  --dur-drawer-close: 420ms; /* back to the closed plaque: a little quicker than opening */
+  --dur-reveal: 360ms;
+  --delay-reveal: 140ms;
+  --dur-grow: 500ms;
+  --dur-grow-bars: 450ms;  /* Design & Art columns growing down */
+  --dur-slide: 750ms;      /* SOEV rectangles sliding into the homepage sketch */
+  --hold-door-message: 1600ms; /* time to read the Writing farewell before Substack loads */
+  --dur-lift: 500ms;       /* Art table: a piece lifting off the table for a closer look */
+  --stagger-drawer: 55ms;  /* Art table: gap between pieces sliding out of a stack */
+  --dur-peek: 220ms;       /* Art table: a stack loosening under the pointer */
+  --pace-writing-reveal: 1.5; /* Writing covers on first open: 1 = as choreographed, 1.5 = half again as slow (user pick) */
+}
+
+/* Honour reduced motion gently: same behaviour, crossfades instead of sweeps */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-drawer: 0ms;
+    --dur-drawer-close: 0ms;
+    --dur-reveal: 150ms;
+    --delay-reveal: 0ms;
+    --dur-grow: 150ms;
+    --dur-grow-bars: 0ms;
+    --dur-slide: 150ms;
+    --dur-lift: 150ms;
+    --stagger-drawer: 0ms;
+    --dur-peek: 0ms;
+  }
+}

@@ -1,0 +1,78 @@
+---
+import type { Panel } from '../../config/site';
+import { url } from '../../config/site';
+import SoevPreview from './previews/SoevPreview.astro';
+import WritingPreview from './previews/WritingPreview.astro';
+import DesignPreview from './previews/DesignPreview.astro';
+
+interface Props { panel: Panel; order: number }
+const { panel, order } = Astro.props;
+
+// Where the panel goes. Blank (e.g. no Substack yet) = the panel opens but has nowhere to go.
+const href = panel.href ? (panel.external ? panel.href : url(panel.href)) : '';
+const previewId = `preview-${panel.id}`;
+---
+<section
+  class="panel"
+  data-panel={panel.id}
+  data-align={panel.align}
+  data-closed={panel.closed}
+  data-bare={panel.bare ? '' : undefined}
+  data-href={href}
+  data-title={panel.title}
+  style={`--rest: ${panel.rest}; order: ${order}`}
+  aria-labelledby={`title-${panel.id}`}
+>
+  <div class="box">
+    <!-- Closed label, placed like the plaque's labels. It is also the panel's link (stretched over the box). -->
+    <h2 class={`title title--${panel.closed}`} id={`title-${panel.id}`}>
+      <a
+        class="panel-link"
+        href={href || `#${previewId}`}
+        aria-expanded="false"
+        aria-controls={previewId}
+        aria-describedby={`desc-${panel.id}`}
+      >
+        {panel.closed === 'title' && (
+          <span class="caps-title">{panel.title}{panel.spokenTitle && <span class="visually-hidden">: {panel.spokenTitle}</span>}</span>
+        )}
+        {panel.closed === 'spread' && (
+          <>
+            <span class="visually-hidden">{panel.title}</span>
+            <span class="spread" aria-hidden="true">{panel.title.split(' ').map((w) => <span>{w}</span>)}</span>
+            <span class="caps-title shrunk-label" aria-hidden="true">{panel.shortTitle ?? panel.title}</span>
+          </>
+        )}
+        {panel.closed === 'tag' && panel.tag && (
+          <span class="tag">
+            <span class="tag-a">{panel.tag[0]}</span><span class="visually-hidden"> and </span><span class="tag-b">{panel.tag[1]}</span>
+          </span>
+        )}
+        {panel.closed === 'fine' && (
+          <>
+            <span class="visually-hidden">{panel.title}</span>
+            <span class="fine-print closed-fine" aria-hidden="true">{panel.closedText}</span>
+            <span class="caps-title shrunk-label" aria-hidden="true">{panel.title}</span>
+          </>
+        )}
+      </a>
+    </h2>
+    <span class="visually-hidden" id={`desc-${panel.id}`}>{panel.plainLine}</span>
+    <span class="toggle" aria-hidden="true"></span>
+
+    <!-- Open: header row (title + Enter) and the preview -->
+    <div class="preview" id={previewId}>
+      <div class="preview-inner">
+        <div class="open-head">
+          <span class="caps-title open-title" aria-hidden="true">{panel.title}</span>
+          {href && <a class="enter" href={href}>{panel.enterLabel} <span aria-hidden="true">→</span></a>}
+        </div>
+        <div class="preview-body">
+          {panel.id === 'soev' && <SoevPreview />}
+          {panel.id === 'writing' && <WritingPreview />}
+          {panel.id === 'design' && <DesignPreview />}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

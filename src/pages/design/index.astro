@@ -1,0 +1,21 @@
+---
+// MIKECLDI: DESIGN. Websites & teaching tools: one exhibit per project, from `designWorks` in src/config/site.ts.
+import SectionPage from '../../components/SectionPage.astro';
+import Exhibit from '../../components/Exhibit.astro';
+import { designWorks } from '../../config/site';
+---
+<SectionPage index={0}>
+  <div class="exhibits">
+    {designWorks.map((work) => <Exhibit {...work} />)}
+  </div>
+</SectionPage>
+
+<style>
+  .exhibits {
+    width: min(100%, 92rem);
+    margin-inline: auto;
+    display: grid;
+    gap: clamp(4rem, 10vw, 9rem);
+    padding-block: clamp(1rem, 3vw, 3rem) clamp(4rem, 8vw, 8rem);
+  }
+</style>

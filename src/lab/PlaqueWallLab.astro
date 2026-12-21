@@ -1,0 +1,271 @@
+---
+// Taste test: the homepage plaque as a real object on a wall (a plate with hardware, on a wall, under a light).
+// Lab only (see src/pages/lab/). The real plaque is rendered as-is, so hover, open, the doors and the phone stack all
+// still work; src/lab/plaque-wall.ts sets data-* attributes on <html> and the styles below dress the plaque for them.
+// Presets are starting points; the mix rows change one thing at a time (wall, plate, mounting, light, red slab).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Plaque from '../components/plaque/Plaque.astro';
+
+const presets = [
+  ['today', 'Homepage'],
+  ['film', 'Film set'],
+  ['gallery', 'Gallery'],
+  ['spotlit', 'Spotlit'],
+  ['quiet', 'Quiet'],
+] as const;
+
+const rows = [
+  ['wall', 'Wall', [['pale', 'Pale paint'], ['plaster', 'Plaster'], ['steel', 'Steel panels'], ['charcoal', 'Charcoal']]],
+  ['plate', 'Plate', [['aluminium', 'Brushed aluminium'], ['acrylic', 'White acrylic'], ['matte', 'Matte white']]],
+  ['mount', 'Mount', [['screws', 'Screws'], ['standoffs', 'Standoffs'], ['none', 'Hidden']]],
+  ['light', 'Light', [['soft', 'Soft room'], ['spot', 'Spotlight']]],
+  ['slab', 'Red slab', [['flush', 'Printed flush'], ['proud', 'Separate, proud']]],
+  ['open', 'Hold open', [['none', 'Closed'], ['soev', 'SOEV'], ['design', 'Design & Art'], ['writing', 'Writing']]],
+] as const;
+
+// Grain for the materials: SVG noise split into a light layer and a dark layer from the same noise, so it adds texture
+// without shifting the surface's colour (no blend modes needed). freq 'x y' with a tiny x stretches it into brushed streaks.
+function grain(freq: string, octaves: number, seed: number, strength: number, w: number, h = w) {
+  const svg = (rgb: number, alpha: string) =>
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><filter id='f' x='0' y='0' color-interpolation-filters='sRGB'>` +
+    `<feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='${octaves}' seed='${seed}' stitchTiles='stitch'/>` +
+    `<feColorMatrix values='0 0 0 0 ${rgb} 0 0 0 0 ${rgb} 0 0 0 0 ${rgb} ${alpha}'/></filter>` +
+    `<rect width='100%' height='100%' filter='url(#f)'/></svg>`;
+  const uri = (s: string) => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+  const k = strength;
+  return `${uri(svg(1, `${-k} 0 0 0 ${k / 2}`))}, ${uri(svg(0, `${k} 0 0 0 ${-k / 2}`))}`;
+}
+const grainCss = `:root {
+  --grain-brushed: ${grain('0.001 1.1', 2, 7, 0.55, 2600, 500)};
+  --grain-plaster: ${grain('0.7', 3, 3, 0.32, 360)};
+}`;
+---
+<BaseLayout title="Plaque on a wall taste test">
+  <Plaque />
+
+  <div class="lab-wall-switch" data-lab-switch>
+    <div class="lab-row" role="group" aria-label="Preset">
+      {presets.map(([value, text], i) => (
+        <button type="button" class="lab-option" data-preset={value} aria-pressed="false" title={`Key ${i + 1}`}>{text}</button>
+      ))}
+      <button type="button" class="lab-option lab-quiet" data-mix aria-expanded="false">Mix</button>
+      <button type="button" class="lab-option lab-quiet" data-hide title="Key H">Hide</button>
+    </div>
+    <div class="lab-row lab-sizes">
+      <label class="lab-slider">
+        <span class="lab-label">Width</span>
+        <input type="range" min="50" max="100" step="1" value="92" data-size="w" />
+        <output data-size-out="w"></output>
+      </label>
+      <label class="lab-slider">
+        <span class="lab-label">Height</span>
+        <input type="range" min="30" max="100" step="1" value="52" data-size="h" />
+        <output data-size-out="h"></output>
+      </label>
+    </div>
+    <div class="lab-mix" data-mix-rows hidden>
+      {rows.map(([key, label, options]) => (
+        <div class="lab-row" role="group" aria-label={label}>
+          <span class="lab-label" aria-hidden="true">{label}</span>
+          {options.map(([value, text]) => (
+            <button type="button" class="lab-option" data-key={key} data-value={value} aria-pressed="false">{text}</button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global set:html={grainCss}></style>
+
+<script>
+  import './plaque-wall';
+</script>
+
+<style is:global>
+  /* ── switcher (lab chrome) ── */
+  .lab-wall-switch {
+    position: fixed; left: 50%; bottom: 1rem; translate: -50% 0; z-index: 300;
+    display: grid; gap: 0.5rem; padding: 0.5rem; max-width: calc(100vw - 1rem);
+    background: #fff; border: 2px solid var(--color-ink);
+  }
+  .lab-wall-switch[data-hidden] { display: none; }
+  .lab-mix { display: grid; gap: 0.375rem; padding-top: 0.5rem; border-top: 1px solid var(--color-ink); }
+  .lab-mix[hidden] { display: none; }
+  .lab-row { display: flex; flex-wrap: wrap; gap: 0.375rem; align-items: center; }
+  .lab-label { width: 5.5rem; font: 600 0.6875rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-muted); }
+  .lab-option {
+    font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.5rem 0.75rem; background: #fff; color: var(--color-ink); border: 1px solid var(--color-ink); cursor: pointer;
+  }
+  .lab-option[aria-pressed='true'],
+  .lab-option[aria-expanded='true'] { background: var(--color-ink); color: #fff; }
+  .lab-quiet { border-style: dashed; }
+  .lab-sizes { gap: 0.5rem 1.5rem; }
+  .lab-slider { display: flex; align-items: center; gap: 0.5rem; }
+  .lab-slider .lab-label { width: auto; }
+  .lab-slider input { width: clamp(8rem, 16vw, 13rem); accent-color: var(--color-ink); }
+  .lab-slider output { min-width: 7.5rem; font: 600 0.75rem/1 var(--font-body); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+
+  .lab-option:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+  /* ════════════════════════════════════════════════════════════
+     The plaque on a wall. Everything below applies only while a wall is chosen (html[data-mounted]).
+     Layers: the wall (stage background) → the plate (.plaque) → hardware (.wall-hw) → the light (.plaque::after).
+     ════════════════════════════════════════════════════════════ */
+
+  /* ── the wall ── */
+  :root[data-mounted] .plaque-stage {
+    background-color: var(--wall-color);
+    background-image: var(--light-wall, none), var(--wall-image, none);
+  }
+  :root[data-wall='pale'] {
+    --wall-color: #e4e3df;
+    --wall-image: radial-gradient(ellipse 120% 90% at 50% 15%, #f2f1ed, #d9d8d3);
+  }
+  :root[data-wall='plaster'] {
+    --wall-color: #e9e4db;
+    --wall-image: var(--grain-plaster), radial-gradient(ellipse 140% 100% at 30% 10%, #f1ede6, #dcd6cb);
+  }
+  :root[data-wall='steel'] {
+    --wall-color: #a4a8ab;
+    /* tall brushed sheets meeting at seams (a dark joint with a lit edge) */
+    --wall-image:
+      repeating-linear-gradient(90deg, transparent 0 calc(50vw - 2px), rgb(0 0 0 / 0.28) calc(50vw - 2px) calc(50vw - 1px), rgb(255 255 255 / 0.45) calc(50vw - 1px) 50vw),
+      var(--grain-brushed),
+      linear-gradient(180deg, #b0b3b6, #93979a);
+  }
+  :root[data-wall='charcoal'] {
+    --wall-color: #262625;
+    --wall-image: var(--grain-plaster), linear-gradient(180deg, #2c2c2b, #1d1d1c);
+  }
+  /* The Memory Center's red bar no longer runs off the page: it belongs to the plate */
+  :root[data-mounted] .memory-center::before { display: none; }
+
+  /* ── the plate ── */
+  :root[data-mounted] .plaque {
+    /* size, padding and the light layer come from the homepage (plaque.css); only the materials change here */
+    background-color: var(--plate-color);
+    background-image: var(--plate-image, none);
+    box-shadow: var(--plate-edge), var(--plate-shadow);
+    --color-bg: var(--plate-color); /* covers and sketch faces inside the plate match it */
+  }
+
+  :root[data-plate='aluminium'] .plaque {
+    --plate-color: #d9dbdd;
+    --plate-image:
+      linear-gradient(100deg, rgb(255 255 255 / 0) 18%, rgb(255 255 255 / 0.32) 42%, rgb(255 255 255 / 0) 58%, rgb(255 255 255 / 0.14) 80%, rgb(255 255 255 / 0) 92%),
+      var(--grain-brushed);
+    /* a sheared edge: lit along the top, dark along the bottom */
+    --plate-edge: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(0 0 0 / 0.22), inset 1px 0 0 rgb(255 255 255 / 0.5), inset -1px 0 0 rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.14);
+  }
+  :root[data-plate='acrylic'] .plaque {
+    --plate-color: #fdfdfc;
+    --plate-image: linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 30%, rgb(0 0 0 / 0) 75%, rgb(0 0 0 / 0.025));
+    /* 6mm of acrylic: the edge shows on the right and bottom, light from the upper left */
+    --plate-edge: inset 0 0 0 1px rgb(255 255 255 / 0.95), 1px 1px 0 #e6e6e4, 2px 2px 0 #dededc, 3px 3px 0 #d6d6d4, 4px 4px 0 #cfcfcd, 5px 5px 0 #c8c8c6;
+  }
+  :root[data-plate='matte'] .plaque {
+    --plate-color: #fbfaf7;
+    --plate-edge: 0 0 0 1px rgb(0 0 0 / 0.07), 1px 1px 0 rgb(0 0 0 / 0.06);
+  }
+
+  /* Shadow: how far the plate stands off the wall (the mount) × how hard the light is (--sk) */
+  :root[data-mounted] { --sk: 1; --sy: 1; }
+  :root[data-light='spot'] { --sk: 1.7; --sy: 1.8; }
+  :root[data-mount='screws'] .plaque {
+    --plate-shadow: 0 1px 2px rgb(0 0 0 / calc(0.22 * var(--sk))), 0 calc(8px * var(--sy)) calc(16px * var(--sy)) -8px rgb(0 0 0 / calc(0.3 * var(--sk)));
+  }
+  :root[data-mount='standoffs'] .plaque {
+    --plate-shadow: 0 2px 4px rgb(0 0 0 / calc(0.1 * var(--sk))), 0 calc(30px * var(--sy)) calc(44px * var(--sy)) -16px rgb(0 0 0 / calc(0.36 * var(--sk)));
+  }
+  :root[data-mount='none'] .plaque {
+    --plate-shadow: 0 1px 3px rgb(0 0 0 / calc(0.14 * var(--sk))), 0 calc(16px * var(--sy)) calc(28px * var(--sy)) -14px rgb(0 0 0 / calc(0.3 * var(--sk)));
+  }
+
+  /* ── the light ── */
+  :root[data-light='soft'] {
+    --light-wall: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.07));
+    --light-plate: linear-gradient(165deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 32%, rgb(0 0 0 / 0) 72%, rgb(0 0 0 / 0.04));
+  }
+  :root[data-light='spot'] {
+    /* a gallery spot above the plate: a warm pool on the wall, falling off to dark at the edges */
+    --light-wall:
+      radial-gradient(ellipse min(62vw, 60rem) min(58vh, 34rem) at 50% 40%, rgb(255 246 226 / 0.28), rgb(255 246 226 / 0) 70%),
+      radial-gradient(ellipse 85% 95% at 50% 40%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.5));
+    --light-plate:
+      radial-gradient(ellipse 55% 110% at 50% -10%, rgb(255 248 232 / 0.2), rgb(255 248 232 / 0) 70%),
+      radial-gradient(ellipse 75% 150% at 50% 20%, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / 0.16));
+  }
+
+  /* ── the red slab: printed flush, or a separate red panel sitting proud (the film plaque's red runs a hair past the plate) ── */
+  @container stage (min-width: 48.01rem) {
+    :root[data-mounted][data-slab='proud'] .slab {
+      --proud: clamp(4px, 1.1%, 8px);
+      height: calc(100% + 2 * var(--proud));
+      margin-top: calc(var(--proud) * -1);
+      padding-block: var(--proud); /* keeps the white frame level with the boxes */
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        0 1px 2px rgb(0 0 0 / calc(0.25 * var(--sk))),
+        0 calc(6px * var(--sy)) calc(10px * var(--sy)) -6px rgb(0 0 0 / calc(0.35 * var(--sk)));
+    }
+  }
+
+  /* ── hardware ── */
+  .wall-hw { display: none; }
+  :root[data-mounted]:not([data-mount='none']) .wall-hw {
+    display: block;
+    position: absolute;
+    z-index: 6;
+    width: var(--hw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+    --hx: clamp(14px, 1.9%, 30px);
+    --hy: clamp(14px, 7%, 38px);
+  }
+  .wall-hw--tl { left: var(--hx); top: var(--hy); }
+  .wall-hw--tr { left: calc(100% - var(--hx)); top: var(--hy); }
+  .wall-hw--bl { left: var(--hx); top: calc(100% - var(--hy)); }
+  .wall-hw--br { left: calc(100% - var(--hx)); top: calc(100% - var(--hy)); }
+
+  /* Countersunk socket screws, like the film plaque: a pale domed head with a dark hex socket */
+  :root[data-mount='screws'] .wall-hw {
+    --hw: clamp(11px, 1.05vw, 16px);
+    background: radial-gradient(circle at 38% 32%, #fbfbfb, #c4c6c8 42%, #8a8d90 85%, #6f7275);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 0 0 2.5px rgb(255 255 255 / 0.35), inset 0 -1px 1px rgb(0 0 0 / 0.25);
+  }
+  :root[data-mount='screws'] .wall-hw::after {
+    content: '';
+    position: absolute;
+    inset: 30%;
+    background: #2f3133;
+    clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+    rotate: var(--rot);
+  }
+  /* Polished standoff caps: the plate floats a couple of centimetres off the wall */
+  :root[data-mount='standoffs'] .wall-hw {
+    --hw: clamp(18px, 1.8vw, 28px);
+    --hx: clamp(18px, 2.3%, 36px);
+    background: radial-gradient(circle at 34% 30%, #ffffff 0 9%, #dfe1e3 22%, #a3a7ab 58%, #d3d6d8 76%, #8d9195);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.5),
+      0 0 0 1px rgb(0 0 0 / 0.18),
+      2px 4px 5px rgb(0 0 0 / calc(0.28 * var(--sk)));
+  }
+  :root[data-mount='standoffs'] .wall-hw::after {
+    content: '';
+    position: absolute;
+    inset: 16%;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  }
+
+  /* ── phones: the stack becomes a tall plate; hardware sits in the margin above and below it ── */
+  @container stage (max-width: 48rem) {
+    :root[data-mounted] .plaque { padding: 2.5rem 0.75rem; }
+    :root[data-mounted]:not([data-mount='none']) .wall-hw { --hy: 1.25rem; --hx: 1.25rem; }
+  }
+</style>

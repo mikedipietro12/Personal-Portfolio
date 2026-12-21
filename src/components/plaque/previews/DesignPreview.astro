@@ -1,0 +1,45 @@
+---
+// Open Design & Art panel: the DESIGN | ART tag slides to the top and stretches across the box,
+// then a column grows down under each half, like a bar chart. Each column sketches what's underneath, in its own
+// colour: Design draws each website, Art shows the first few stacks from the table as plain squared sheets, each
+// top sheet a frame holding one smaller black shape (a block, a circle, a band, a triangle) in turn. Copy lives in config/site.ts.
+import type { ImageMetadata } from 'astro';
+import { url, designPaths, designWorks, artWorks, artPreviewStacks } from '../../../config/site';
+import SectionBar from '../../SectionBar.astro';
+import SiteSketch from './SiteSketch.astro';
+
+// Only the pictures' proportions are needed, so each sketched sheet has the shape of the real piece
+const files = import.meta.glob<{ default: ImageMetadata }>('../../../assets/images/illustration/*.{png,jpg,jpeg,webp}', { eager: true });
+const stacks = artWorks.slice(0, artPreviewStacks).map((work, i) => {
+  const img = files[`../../../assets/images/illustration/${work.pieces[0].image}`]?.default;
+  return { ratio: img ? img.width / img.height : 1, sheets: Math.min(work.pieces.length, 3), dy: [3, -5, 6, -2][i % 4], mark: ['block', 'circle', 'band', 'triangle'][i % 4] };
+});
+---
+<ul class="paths">
+  {designPaths.map((p, i) => (
+    <li style={`--i: ${i}`}>
+      <a class={`path path--${i === 0 ? 'a' : 'b'}`} href={url(p.href)}>
+        <span class="caps-title path-title">{p.label}<span class="visually-hidden">: </span></span>
+        <span class="plain-line path-desc">{p.description}</span>
+        {i === 0 ? (
+          <span class="path-sketch path-sketch--sites" aria-hidden="true">
+            {designWorks.map((w) => <SiteSketch id={w.id} />)}
+          </span>
+        ) : (
+          <span class="path-sketch path-sketch--stacks" aria-hidden="true">
+            {stacks.map((st) => (
+              <span class="sketch-stack" style={`--ar: ${st.ratio.toFixed(3)}; --dy: ${st.dy}px`}>
+                {Array.from({ length: st.sheets - 1 }, (_, k) => <span class="sketch-sheet" style={`--k: ${st.sheets - 1 - k}`}></span>)}
+                <span class="sketch-face"><span class={`sketch-mark sketch-mark--${st.mark}`}></span></span>
+              </span>
+            ))}
+          </span>
+        )}
+        <span class="path-go" aria-hidden="true">→</span>
+      </a>
+      <template data-door-art><SectionBar label={p.label} bar={p.bar} decorative /></template>
+    </li>
+  ))}
+</ul>
+<!-- The DESIGN | ART tag itself leads to the Design page -->
+<template data-door-art><SectionBar label={designPaths[0].label} bar={designPaths[0].bar} decorative /></template>

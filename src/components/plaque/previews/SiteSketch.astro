@@ -1,0 +1,82 @@
+---
+// A line sketch of one website for the open Design & Art panel, drawn in the column's colour (currentColor),
+// the way the SOEV panel sketches its homepage. One drawing per project `id` in designWorks; any other id gets a
+// plain page. Lines stay 1px at any size (non-scaling stroke).
+interface Props { id: string }
+const { id } = Astro.props;
+
+// Gradebook score cells: a few columns by a few rows, some cells marked
+const cells: { x: number; y: number; on: boolean }[] = [];
+for (let r = 0; r < 7; r++) {
+  for (let c = 0; c < 9; c++) cells.push({ x: 63 + c * 10, y: 51 + r * 6.5, on: (r * 7 + c * 3) % 5 === 0 });
+}
+---
+<svg class="site-sketch" viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+  {id === 'explore' && (
+    <g>
+      <circle cx="80" cy="10" r="3.2" />
+      <path d="M75 21 q1 -8 5 -8 q4 0 5 8 M77 21 l-1 3 M83 21 l1 3" />
+      <line class="thick" x1="44" y1="30" x2="116" y2="30" />
+      <line class="thick" x1="44" y1="36.5" x2="86" y2="36.5" />
+      <line x1="80" y1="33" x2="100" y2="33" />
+      <line class="faint" x1="56" y1="43" x2="104" y2="43" />
+      {[50, 62, 74, 86].map((y, i) => (
+        <g>
+          <rect x="44" y={y} width="72" height="9" />
+          <line class="mid" x1="48" y1={y + 4.5} x2={[74, 82, 72, 66][i]} y2={y + 4.5} />
+        </g>
+      ))}
+    </g>
+  )}
+  {id === 'atomic-simulations' && (
+    <g>
+      <line class="faint" x1="10" y1="5" x2="20" y2="5" />
+      <line class="faint" x1="10" y1="8.5" x2="150" y2="8.5" />
+      <line class="thick" x1="10" y1="15" x2="52" y2="15" />
+      <line class="faint" x1="10" y1="21" x2="96" y2="21" />
+      {[10, 58, 106].map((x, c) => [27, 73].map((y, r) => (
+        <g>
+          <rect x={x} y={y} width="44" height="42" />
+          <line class="mid" x1={x + 4} y1={y + 6} x2={x + [30, 24, 20][c]} y2={y + 6} />
+          <line class="faint" x1={x + 4} y1={y + 10} x2={x + 28} y2={y + 10} />
+          {r === 0 && c === 0 && (<g><ellipse cx={x + 22} cy={y + 23} rx="12" ry="9" /><ellipse cx={x + 22} cy={y + 23} rx="6" ry="4.5" /><circle class="dot" cx={x + 22} cy={y + 23} r="2" /><circle class="dot" cx={x + 12} cy={y + 18} r="1" /><circle class="dot" cx={x + 31} cy={y + 28} r="1" /></g>)}
+          {r === 0 && c === 1 && (<g><circle cx={x + 15} cy={y + 23} r="3.5" /><circle cx={x + 26} cy={y + 23} r="7" /></g>)}
+          {r === 0 && c === 2 && (<g><circle cx={x + 13} cy={y + 23} r="4" /><circle cx={x + 31} cy={y + 23} r="4" /><circle class="dot" cx={x + 13} cy={y + 23} r="1.5" /><circle class="dot" cx={x + 31} cy={y + 23} r="1.5" /></g>)}
+          {r === 0 && <rect x={x + 4} y={y + 34} width="9" height="4" />}
+          {r === 1 && c === 0 && (<g><circle cx={x + 10} cy={y + 20} r="2" /><circle cx={x + 14} cy={y + 20} r="2" /><circle cx={x + 30} cy={y + 24} r="2" /><circle cx={x + 34} cy={y + 24} r="2" /></g>)}
+          {r === 1 && c === 1 && (<g><rect x={x + 10} y={y + 17} width="24" height="22" /><line x1={x + 10} y1={y + 21} x2={x + 34} y2={y + 21} /><circle class="dot" cx={x + 16} cy={y + 28} r="1.3" /><circle class="dot" cx={x + 24} cy={y + 25} r="1.3" /><circle class="dot" cx={x + 28} cy={y + 32} r="1.3" /></g>)}
+          {r === 1 && c === 2 && (<g><path d={`M${x + 8} ${y + 26} h16 l-2 14 h-12 z`} /><line x1={x + 34} y1={y + 14} x2={x + 34} y2={y + 38} /><circle cx={x + 34} cy={y + 39} r="2.5" /></g>)}
+        </g>
+      )))}
+    </g>
+  )}
+  {id === 'gradebook' && (
+    <g>
+      <line x1="34" y1="0" x2="34" y2="100" />
+      <rect x="4" y="4" width="6" height="6" />
+      <line class="mid" x1="13" y1="6" x2="28" y2="6" />
+      <rect x="4" y="16" width="26" height="6" />
+      <line class="faint" x1="4" y1="86" x2="22" y2="86" />
+      <line class="faint" x1="4" y1="91" x2="26" y2="91" />
+      <line x1="34" y1="11" x2="160" y2="11" />
+      <line class="mid" x1="38" y1="6" x2="64" y2="6" />
+      {[112, 126, 140].map((x) => <rect x={x} y="3" width="12" height="5" />)}
+      <line class="thick" x1="38" y1="18" x2="58" y2="18" />
+      {[38, 52, 66, 82, 100, 118].map((x) => <rect x={x} y="23" width="12" height="5" />)}
+      <rect x="38" y="34" width="118" height="64" />
+      <line x1="38" y1="46" x2="156" y2="46" />
+      <line x1="60" y1="34" x2="60" y2="98" />
+      <line class="mid" x1="66" y1="40" x2="150" y2="40" />
+      {[0, 1, 2, 3, 4, 5, 6].map((r) => <line class="faint" x1="41" y1={52.5 + r * 6.5} x2="55" y2={52.5 + r * 6.5} />)}
+      {cells.map((c) => <rect class={c.on ? 'cell on' : 'cell'} x={c.x} y={c.y} width="6" height="3.5" />)}
+    </g>
+  )}
+  {!['explore', 'atomic-simulations', 'gradebook'].includes(id) && (
+    <g>
+      <line class="faint" x1="10" y1="8" x2="150" y2="8" />
+      <line class="thick" x1="10" y1="20" x2="70" y2="20" />
+      <rect x="10" y="30" width="140" height="34" />
+      {[10, 58, 106].map((x) => <rect x={x} y="72" width="44" height="24" />)}
+    </g>
+  )}
+</svg>

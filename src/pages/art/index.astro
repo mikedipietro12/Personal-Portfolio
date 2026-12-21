@@ -1,0 +1,14 @@
+---
+// MIKECLDI: ART. Illustrations & commissions: a table of stacks, one per work, from `artWorks` in src/config/site.ts.
+// With no works listed yet, the page shows its stand-by line.
+import SectionPage from '../../components/SectionPage.astro';
+import ArtTable from '../../components/art/ArtTable.astro';
+import { artWorks } from '../../config/site';
+---
+{artWorks.length > 0 ? (
+  <SectionPage index={1} flush>
+    <ArtTable />
+  </SectionPage>
+) : (
+  <SectionPage index={1} />
+)}

@@ -1,0 +1,16 @@
+---
+// Lab pages: design taste tests, served by `npm run dev` only. In a production build this route makes no pages,
+// so nothing under /lab ever ships.
+import ArtTableLab from '../../lab/ArtTableLab.astro';
+import DesignArtLab from '../../lab/DesignArtLab.astro';
+import PlaqueWallLab from '../../lab/PlaqueWallLab.astro';
+import WritingRevealLab from '../../lab/WritingRevealLab.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { test: 'art-table' } }, { params: { test: 'design-art' } }, { params: { test: 'plaque-wall' } }, { params: { test: 'writing-reveal' } }] : [];
+}
+---
+{Astro.params.test === 'art-table' && <ArtTableLab />}
+{Astro.params.test === 'design-art' && <DesignArtLab />}
+{Astro.params.test === 'plaque-wall' && <PlaqueWallLab />}
+{Astro.params.test === 'writing-reveal' && <WritingRevealLab />}

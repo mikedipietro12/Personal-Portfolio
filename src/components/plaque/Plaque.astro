@@ -1,0 +1,17 @@
+---
+import '../../styles/plaque.css';
+import Panel from './Panel.astro';
+import MemoryCenter from './MemoryCenter.astro';
+import { panels } from '../../config/site';
+---
+<div class="plaque-stage">
+  <div class="plaque" data-plaque>
+    <!-- DOM order: Memory Center first (it introduces the site); CSS places it third on wide screens. -->
+    <MemoryCenter />
+    {panels.map((panel, i) => <Panel panel={panel} order={i < 2 ? i + 1 : i + 2} />)}
+  </div>
+</div>
+
+<script>
+  import '../../scripts/plaque';
+</script>

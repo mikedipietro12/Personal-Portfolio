@@ -1,0 +1,88 @@
+---
+// One column per Substack section (config: writingSections): name, description, latest posts.
+// Fetched when the site builds; the daily rebuild keeps it current.
+// Each section also has a cover picture (template[data-cover], by section slug) that src/scripts/writing-reveal.ts
+// destroys to reveal the section the first time a visitor opens the panel.
+import { getImage } from 'astro:assets';
+import { getSubstackPosts } from '../../../lib/substack';
+import genesSvg from '../../../assets/images/illustration/writing/genes-pod.svg?url';
+import figureSvg from '../../../assets/images/illustration/writing/dipartures-figure.svg?url';
+import shy from '../../../assets/images/illustration/writing/shy1.png';
+import { links, writingSections, postsPerSection, writingFarewell } from '../../../config/site';
+
+const base = links.substack.replace(/\/+$/, '');
+const sections = await Promise.all(
+  writingSections.map(async (s) => ({
+    ...s,
+    href: base ? `${base}/s/${s.slug}` : '',
+    posts: await getSubstackPosts(links.substack, postsPerSection, s.slug),
+  })),
+);
+// Pinned to Vancouver so dates match locally and on the build server (UTC)
+const shyWeb = await getImage({ src: shy, width: 640, format: 'webp' });
+const shyRatio = shy.width / shy.height;
+const fmt = new Intl.DateTimeFormat('en-CA', { month: 'short', year: 'numeric', timeZone: 'America/Vancouver' }); // "Sep 2026": short, so titles get the room
+---
+{base ? (
+  <ul class="sections">
+    {sections.map((s, i) => (
+      <li class="section" data-section={s.slug} style={`--i: ${i}`}>
+        <a class="section-name" href={s.href}>{s.label}</a>
+        <p class="section-desc">{s.description}</p>
+        {s.posts.length > 0 ? (
+          <ol class="section-posts" aria-label={`Latest in ${s.label}`}>
+            {s.posts.map((post) => (
+              <li>
+                <a class="section-post" href={post.link} title={post.title}>
+                  <span class="post-title">{post.title}</span>
+                  {post.date && <time class="fine-print post-date" datetime={post.date.toISOString()}>{fmt.format(post.date)}</time>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="section-desc muted">Latest entries are on Substack.</p>
+        )}
+      </li>
+    ))}
+  </ul>
+) : (
+  <p class="plain-line muted">Transmissions resume shortly. The Substack link is on its way.</p>
+)}
+
+<!-- Cover pictures for the first open (one per section slug). GENES: the pod ring, spins and flings its squiggles off.
+     INS(oev)IDE: Shy1, wobbles like jelly and pops into chunks. DiPartures: the drawing in a frame, the top of his head
+     opens like a box and symbols come out. Line drawings are fetched after load, so they stay out of this page's HTML. -->
+{base && (
+  <>
+    <template data-cover="genes"><div class="wr-art wr-art--genes" style="--ar: 1" data-svg={genesSvg}></div></template>
+    <template data-cover="insoevide">
+      <div class="wr-art wr-art--shy" style={`--ar: ${shyRatio}`} data-src={shyWeb.src} data-w={shy.width} data-h={shy.height}></div>
+    </template>
+    <template data-cover="departures">
+      <div class="wr-frame" style={`--ar: ${shyRatio}`}><div class="wr-art wr-art--fig" style={`--ar: ${800 / 1420}`} data-svg={figureSvg}></div></div>
+    </template>
+  </>
+)}
+
+<!-- Click-through art: the frame grows to fill the screen with this farewell while Substack loads -->
+<template data-door-art data-hold>
+  <div class="door-frame door-frame--farewell">
+    <p class="farewell">
+      {writingFarewell.map((line) => (
+        <span class="farewell-line">
+          {line.split(' ').map((word, i) => (
+            <>
+              {i > 0 && <span class="farewell-gap"></span>}
+              {[...word].map((ch) => <span>{ch}</span>)}
+            </>
+          ))}
+        </span>
+      ))}
+    </p>
+  </div>
+</template>
+
+<script>
+  import '../../../scripts/writing-reveal';
+</script>

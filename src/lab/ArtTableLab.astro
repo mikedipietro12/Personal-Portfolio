@@ -1,0 +1,200 @@
+---
+// Taste test for the Art page: stacks on a table that spread out when selected. Lab only (see src/pages/lab/).
+// Placeholder art and copy; the real works and write-ups will live in src/config/site.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionBar from '../components/SectionBar.astro';
+
+const groups = [
+  { label: 'Spread', key: 'variant', options: [['hang', '1 · Hang'], ['scatter', '2 · Scatter'], ['drawer', '3 · Drawer'], ['fan', '4 · Fan']] },
+  { label: 'At rest', key: 'resting', options: [['squared', 'Squared'], ['loose', 'Loose']] },
+  { label: 'Speed', key: 'speed', options: [['normal', 'Normal'], ['slow', 'Slow ×3']] },
+  { label: 'Motion', key: 'motion', options: [['full', 'Full'], ['reduced', 'Reduced']] },
+] as const;
+---
+<BaseLayout title="Art table taste test">
+  <SectionBar label="Art" bar="black" />
+  <div class="art-lab" data-art-lab data-state="rest">
+    <div class="lab-controls">
+      <div class="lab-top">
+        <h2 class="caps-title lab-title">Taste test</h2>
+        <div class="lab-groups">
+          {groups.map((group) => (
+            <div class="lab-group" role="group" aria-label={group.label}>
+              <span class="fine-print lab-group-label" aria-hidden="true">{group.label}</span>
+              {group.options.map(([value, text]) => (
+                <button type="button" class="lab-option" data-set={`${group.key}:${value}`} aria-pressed="false">{text}</button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="lab-bottom">
+        <p class="plain-line lab-notes" data-notes></p>
+        <p class="fine-print lab-hint">Select a stack, then a piece. Esc or the empty table puts things back. Keys 1–4 switch spreads, even while one is open. Placeholder art.</p>
+      </div>
+    </div>
+
+    <div class="table" data-table>
+      <button type="button" class="table-back" data-back hidden>← Back to the table</button>
+      <div class="veil" data-veil data-on="false"></div>
+      <div class="lift-caption" data-caption data-on="false">
+        <p class="caps-title lift-caption-title" data-caption-title></p>
+        <p class="plain-line" data-caption-line></p>
+        <div class="lift-caption-actions">
+          <button type="button" class="lab-option" data-step="-1" aria-label="Previous piece">←</button>
+          <button type="button" class="lab-option" data-put-down>Put down</button>
+          <button type="button" class="lab-option" data-step="1" aria-label="Next piece">→</button>
+        </div>
+      </div>
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-status></p>
+  </div>
+</BaseLayout>
+
+<script>
+  import './art-table.ts';
+</script>
+
+<style is:global>
+  /* ── controls strip ── */
+  .lab-controls {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3) clamp(1rem, 4vw, 4rem);
+    border-bottom: var(--keyline) solid var(--color-ink);
+  }
+  .lab-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); }
+  .lab-title { font-size: 0.875rem; }
+  .lab-groups { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .lab-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+  .lab-group-label { margin-right: var(--space-1); }
+  .lab-bottom { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1) var(--space-5); }
+  @media (min-width: 64rem) { .lab-bottom { grid-template-columns: minmax(0, 1fr) 24rem; align-items: start; } }
+  .lab-option {
+    min-height: 2rem;
+    padding: 0 var(--space-3);
+    font: inherit;
+    font-weight: var(--weight-demi);
+    font-size: var(--text-plain);
+    color: var(--color-ink);
+    background: var(--color-bg);
+    border: var(--keyline) solid var(--color-ink);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color 200ms var(--ease-drawer), color 200ms var(--ease-drawer);
+  }
+  .lab-option:hover { background: #ececec; }
+  .lab-option[aria-pressed='true'] { background: var(--color-ink); color: var(--color-bg); }
+  .lab-notes { min-height: 2.8em; }
+  .lab-hint { color: var(--color-ink-muted); text-align: left; }
+
+  /* ── the table ── */
+  .art-lab .table {
+    position: relative;
+    isolation: isolate; /* keep the cards' stacking under the sticky ART bar */
+    overflow: clip;
+    background: var(--color-bg);
+  }
+  .art-lab .card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform-origin: center;
+    cursor: pointer;
+    /* hairline edge so sheets read apart in a stack; drawn at a steady width whatever the scale */
+    box-shadow: 0 0 0 calc(1px / var(--s, 1)) rgb(22 22 22 / 0.22);
+  }
+  .art-lab .card svg { display: block; width: 100%; height: 100%; }
+  .art-lab .card:focus-visible {
+    outline: calc(3px / var(--s, 1)) solid var(--color-focus);
+    outline-offset: calc(4px / var(--s, 1));
+  }
+  /* In a spread, hovering a piece draws the 2px ink keyline */
+  .art-lab[data-state='open'] .card:not([inert]):hover { box-shadow: 0 0 0 calc(2px / var(--s, 1)) var(--color-ink); }
+  /* Fan: hovering lifts a card out of the hand */
+  .art-lab[data-state='open'][data-variant='fan'] .card:not([inert]):hover,
+  .art-lab[data-state='open'][data-variant='fan'] .card:not([inert]):focus-visible { translate: 0 -32px; }
+
+  .art-lab .placard-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 260px;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-3) var(--space-4);
+    background: var(--color-bg);
+    border-top: var(--keyline) solid var(--color-ink);
+    box-shadow: 0 0 0 1px rgb(22 22 22 / 0.18);
+    transform-origin: center;
+    opacity: 0;
+  }
+  .placard-card-title { font-size: 1.0625rem; }
+  .placard-card-hint { color: var(--color-ink-muted); }
+
+  .art-lab .stack-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 150;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .stack-label .caps-title { font-size: 0.8125rem; letter-spacing: 0.24em; }
+  .stack-label .fine-print { font-size: 0.6875rem; color: var(--color-ink-muted); text-align: center; }
+
+  .art-lab .table-back {
+    position: absolute;
+    top: var(--space-4);
+    left: clamp(1rem, 4vw, 3.5rem);
+    z-index: 300;
+    min-height: 2.25rem;
+    padding: 0 var(--space-3);
+    font: inherit;
+    font-weight: var(--weight-demi);
+    color: var(--color-ink);
+    background: var(--color-bg);
+    border: var(--keyline) solid var(--color-ink);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .art-lab .table-back:hover { background: var(--color-ink); color: var(--color-bg); }
+
+  /* Lifted piece: the table goes quiet behind it */
+  .art-lab .veil {
+    position: absolute;
+    inset: 0;
+    z-index: 400;
+    background: rgb(255 255 255 / 0.94);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .art-lab .veil[data-on='true'] { opacity: 1; pointer-events: auto; cursor: zoom-out; }
+  .art-lab .lift-caption {
+    position: absolute;
+    left: 50%;
+    z-index: 510;
+    width: min(34rem, calc(100% - 2rem));
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 240ms linear, visibility 0s linear 240ms;
+  }
+  .art-lab .lift-caption[data-on='true'] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 240ms linear, visibility 0s;
+  }
+  .lift-caption-title { font-size: 0.9375rem; }
+  .lift-caption-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+</style>

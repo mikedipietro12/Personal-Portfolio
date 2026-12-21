@@ -1,0 +1,32 @@
+---
+// Open SOEV panel: four plain season rectangles, evenly spaced across the panel.
+// The <template> is the click-through art: a sketch of the SOEV homepage
+// (design/references/02-soev-homepage.png) that the rectangles slide into before the real site loads.
+// Decorative: the panel's link and description carry the meaning.
+import { soevSeasons, soevCorners } from '../../../config/site';
+---
+<div class="soev-blocks" aria-hidden="true">
+  {soevSeasons.map((s, i) => <span class="soev-block" style={`--tile: ${s.colour}; --i: ${i}`}></span>)}
+</div>
+
+<template data-door-art>
+  <div class="soev-sketch">
+    <div class="soev-bg"></div>
+    <div class="soev-top soev-chrome">
+      <span>{soevCorners.topLeft}</span>
+      <span class="soev-logo">{soevCorners.topCentre}</span>
+      <span>{soevCorners.topRight}</span>
+    </div>
+    <div class="soev-row">
+      {soevSeasons.map((s) => (
+        <div class="soev-tile">
+          <span class="soev-photo" style={`--tile: ${s.colour}`}></span>
+          <span class="soev-caption soev-chrome">{s.label}</span>
+        </div>
+      ))}
+    </div>
+    <div class="soev-bottom soev-chrome">
+      {soevCorners.bottom.map((label) => <span>{label}</span>)}
+    </div>
+  </div>
+</template>

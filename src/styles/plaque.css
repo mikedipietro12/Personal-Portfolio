@@ -1,0 +1,910 @@
+/* ============================================================
+   The plaque: MIKECLDI Memory Center homepage
+   Proportions follow the HAL plaque (design/references/01-…):
+   the red slab runs the plate's full height; keyline boxes are ~42% of it,
+   starting 26% down, and the slab's white frame lines up with them.
+   The plaque hangs on a wall: a white acrylic plate filling nearly the whole
+   screen, a thin margin of pale wall around it, lit by soft room light.
+   Closed: asymmetric row (SOEV · Design & Art · ■ · Writing), titles only.
+   Open: one panel widens (drawer), the others narrow. Height never changes.
+   Narrow container: stacked, Memory Center on top.
+   ============================================================ */
+
+.plaque-stage {
+  container: stage / inline-size;
+  min-height: 100dvh;
+  overflow: clip; /* the plate's shadow runs off the page bottom; clip it to the page */
+  display: grid;
+  place-items: center;
+  padding: var(--wall-margin); /* just enough wall to read as an object hung on it */
+  /* the wall */
+  background-color: var(--color-wall);
+  background-image: var(--light-wall), var(--wall-image);
+}
+
+.plaque {
+  --plaque-h: max(28rem, min(calc(100dvh - 2 * var(--wall-margin)), var(--plate-h)));
+  --band-top: 0.26;   /* where the boxes start, as a share of the slab height */
+  --band-h: 0.42;     /* box height, as a share of the slab height */
+  width: min(100%, var(--plate-w));
+  height: var(--plaque-h);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--plaque-gap);
+  /* the plate: boxes run nearly to its edge, as on the film plaque */
+  position: relative;
+  isolation: isolate;
+  padding-inline: var(--plate-pad);
+  background-color: var(--color-plate);
+  background-image: var(--plate-sheen);
+  box-shadow: var(--plate-edge), var(--plate-shadow);
+  --color-bg: var(--color-plate); /* covers and sketch faces inside the plate match it */
+  --panel-pad: clamp(0.75rem, calc(var(--plaque-h) * 0.03), 1.25rem); /* a short plate gives its boxes a slimmer margin */
+}
+/* the room light falls across the whole plate, red slab included; it never takes clicks */
+.plaque::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: var(--light-plate);
+}
+
+/* ---------- shared column behaviour ---------- */
+.panel,
+.memory-center {
+  flex-grow: var(--rest);
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-width: 0;
+  transition: flex-grow var(--dur-drawer-close) var(--ease-drawer); /* closing */
+}
+/* opening, or moving from one open panel to another */
+.plaque[data-open] :is(.panel, .memory-center) { transition-duration: var(--dur-drawer); }
+
+/* ---------- Memory Center (red slab) ---------- */
+.memory-center {
+  order: 3;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.slab {
+  height: 100%;
+  background: var(--color-red);
+  color: var(--color-on-red);
+  display: grid;
+  grid-template-rows:
+    calc(var(--band-top) * 100%)
+    calc(var(--band-h) * 100%)
+    1fr;
+  padding-inline: clamp(0.6rem, 3%, 1.25rem); /* the white frame sits close to the slab's edges, as on the plaque */
+  container: slab / inline-size;
+  --name-share: 0.43; /* the name block's width as a share of the white frame's inside */
+}
+
+.name-box {
+  grid-row: 2;
+  container: namebox / size;
+  border: var(--keyline) solid var(--color-on-red);
+  display: grid;
+  /* the name sits in the bottom third of the frame, with a small margin under it */
+  grid-template-rows: 1fr auto 9%; /* % of the frame (cqh here would measure the page, not this box) */
+  justify-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.name {
+  grid-row: 2;
+  margin: 0;
+}
+
+/* Three lines spread to one width and stacked close, like L O G I C / MEMORY / CENTER on the plaque:
+   a compact block about a third of the frame's height */
+.name-square {
+  --sq: clamp(6rem, min(calc(var(--name-share) * 100cqi), 95cqh), 14rem); /* the block's width (about a third of the frame, leaving room either side); floor keeps the name readable when the slab narrows */
+  width: var(--sq);
+  display: grid;
+  grid-auto-rows: 1.45em; /* line pitch */
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  /* sized so the 8-letter MIKECLDI still has a little air between letters */
+  font-size: calc(var(--sq) / 7.4);
+  line-height: 1;
+}
+.name-line {
+  display: flex;
+  justify-content: space-between;
+}
+
+.memory-center .fine {
+  grid-row: 3;
+  align-self: start;
+  justify-self: center;
+  /* exactly as wide as the name block, so its edges line up with MIKECLDI / MEMORY / CENTER (as on the plaque).
+     Same sum as .name-square: share of the frame's inside (slab content minus the frame's two keylines). */
+  --fine-w: clamp(6rem, calc(var(--name-share) * (100cqi - 2 * var(--keyline))), 14rem);
+  width: var(--fine-w);
+  margin-top: calc(var(--fine-w) * 0.12);
+  display: grid;
+  gap: calc(var(--fine-w) * 0.08); /* two blocks, like the plaque */
+  transition: opacity var(--dur-reveal) ease;
+}
+.memory-center .fine p {
+  margin: 0;
+  /* scales with its column, like the title, so the line breaks (and the rectangles) are the same at every size */
+  font-size: calc(var(--fine-w) / 17.5); /* small beside the name, as on the plaque: more words to a line, fewer lines */
+  letter-spacing: 0.13em; /* wider tracking fills the justified lines with letters, not word gaps */
+  text-align: justify;
+  text-align-last: justify; /* every line, the last one too, runs edge to edge: each block is a rectangle */
+  text-wrap: balance;       /* even line lengths, so no line is left holding one word (which can't stretch) */
+  hyphens: none;
+}
+
+/* ---------- side panels ---------- */
+.panel {
+  height: calc(var(--band-h) * 100%);
+  margin-top: calc(var(--band-top) * var(--plaque-h));
+  container: panel / inline-size;
+}
+
+.box {
+  position: relative;
+  height: 100%;
+  border: var(--keyline) solid var(--color-red);
+  padding: var(--panel-pad);
+  display: grid;
+  /* title and preview share one cell and crossfade; minmax(0, …) lets the box narrow past its hidden preview */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  background: transparent; /* the plate shows through the keyline */
+}
+
+/* The focus ring goes on the whole box (the title may be faded out while open) */
+.box:has(.panel-link:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.panel-link:focus-visible { outline: none; }
+
+.title {
+  grid-area: 1 / 1;
+  font-size: clamp(0.75rem, 8cqi, 1.2rem);
+  text-align: center;
+  transition: opacity var(--dur-reveal) ease;
+}
+.title--title { white-space: nowrap; margin-right: calc(var(--track-title) * -1); }
+.panel[data-align='center'] .title { place-self: center; }
+.panel[data-align='bottom'] .title { align-self: end; justify-self: center; margin-bottom: 12%; }
+
+/* Spread title: words pushed to the box edges, like MAXIMUM  RESTRICTED  ENTRY on the plaque */
+.title--spread { justify-self: stretch !important; }
+.title--spread .panel-link { display: grid; grid-template-columns: minmax(0, 1fr); }
+.spread {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  /* a steady size (shrinks only if the box gets too narrow), so a wider box means more space between the words */
+  font-size: min(4.2cqi, 1.25rem);
+  letter-spacing: 0.14em;
+  margin-right: -0.14em; /* the last letter's tracking would hold VAN off the right edge */
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* HAL-style two-part tag: DESIGN (blue, set right) | ART (black, set left).
+   Open: the tag slides to the top and stretches across the box; columns then grow down under each half. */
+.panel[data-closed='tag'] {
+  --tag-fs: clamp(0.7rem, 9.5cqi, 1.15rem);
+  --tag-h: calc(var(--tag-fs) * 2.1); /* 1em of letters + 0.55em padding top and bottom */
+  --tag-split: var(--space-2);        /* gap between the halves (and the columns) when open */
+}
+/* The tag reaches a little closer to the box's edges than other panels' contents (half the margin); the open columns follow it */
+@container stage (min-width: 48.01rem) {
+  .panel[data-closed='tag'] .box { padding-inline: calc(var(--panel-pad) / 2); }
+}
+.title--tag {
+  place-self: stretch !important;
+  display: flex;
+  flex-direction: column;
+}
+/* Spacers above and below centre the tag; collapsing the top one slides it up */
+.title--tag::before,
+.title--tag::after {
+  content: '';
+  flex: 1 1 0;
+  transition: flex-grow var(--dur-drawer) var(--ease-drawer);
+}
+.tag {
+  display: flex;
+  width: 100%;
+  max-width: 13rem;
+  margin-inline: auto;
+  column-gap: 0;
+  transition:
+    max-width var(--dur-drawer) var(--ease-drawer),
+    column-gap var(--dur-drawer) var(--ease-drawer);
+  /* condensed letters set larger: taller and narrower, like HAL 9000 on the plaque */
+  font-family: var(--font-condensed);
+  font-weight: var(--weight-bold);
+  font-size: calc(var(--tag-fs) * 1.3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+/* Outlined (hollow) letters, like HAL 9000 on the plaque */
+.tag-a,
+.tag-b {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--tag-stroke);
+  paint-order: stroke fill;
+}
+.tag-a,
+.tag-b {
+  display: flex;
+  align-items: center;
+  padding-block: calc(0.55em / 1.3 - 0.1em); /* bar height stays about where it was; the taller letters fill more of it */
+  transition: flex-grow var(--dur-drawer) var(--ease-drawer);
+}
+/* Blue takes the larger share, black stays short, and the words nearly touch at the join (N | A), like HAL | 9000.
+   Open on wide screens the halves go 50/50 to sit over the two columns. */
+.tag-a {
+  flex: 1;
+  justify-content: flex-end;
+  padding-inline: 0.4em 0.06em; /* + the N's 0.08em tracking ≈ 0.14em to the join */
+  background: var(--color-tag-blue);
+  --tag-stroke: #ffffff;
+}
+.tag-b {
+  flex: 0.55;
+  justify-content: flex-start;
+  padding-inline: 0.12em 0.4em;
+  background: var(--color-tag-black);
+  --tag-stroke: #e8e8e8;
+}
+
+/* Fine-print label (Writing): justified across the box, near the bottom, like the plaque's right panel */
+.title--fine { justify-self: stretch !important; font-size: inherit; }
+.title--fine .panel-link { display: grid; grid-template-columns: minmax(0, 1fr); }
+.closed-fine,
+.spread,
+.shrunk-label {
+  grid-area: 1 / 1;
+  transition: opacity var(--dur-reveal) ease;
+}
+.closed-fine { display: block; font-size: 0.6875rem; } /* 11px: smaller, like the plaque's fine print */
+/* When another panel is open this box is narrow: swap the long label for a short one */
+.shrunk-label {
+  opacity: 0;
+  align-self: end;
+  text-align: center;
+  font-size: clamp(0.75rem, 8cqi, 1.2rem);
+  white-space: nowrap;
+}
+.title--spread .shrunk-label { align-self: center; }
+.plaque[data-open] .panel:not([data-open]) :is(.closed-fine, .spread) { opacity: 0; }
+.plaque[data-open] .panel:not([data-open]) .shrunk-label { opacity: 1; }
+
+.panel-link { text-decoration: none; }
+.panel-link::after {
+  /* stretch the title link over the box so a click anywhere counts */
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- preview (hidden when closed) ---------- */
+.preview {
+  grid-area: 1 / 1;
+  min-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-reveal) ease,
+    visibility 0s linear var(--dur-reveal);
+}
+
+.preview-inner {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-3);
+}
+
+.open-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.open-title {
+  font-size: clamp(0.75rem, 1.4vw, 1.2rem);
+  white-space: nowrap;
+}
+/* Bare panels (SOEV, Design & Art): the open view is only the preview */
+.panel[data-bare] .preview-inner { grid-template-rows: minmax(0, 1fr); }
+.panel[data-bare] .open-head { display: none; }
+
+.preview-body {
+  position: relative;
+  z-index: 1; /* above the stretched title link, so preview links work */
+  min-height: 0;
+}
+
+.enter {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  font-weight: var(--weight-bold);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: var(--track-fine);
+  font-size: var(--text-fine);
+  color: var(--color-red);
+  text-decoration: none;
+  padding-block: var(--space-1); /* ≥ 24px target */
+  border-bottom: var(--keyline) solid currentColor;
+}
+
+/* ---------- open state ---------- */
+.plaque[data-open] .panel,
+.plaque[data-open] .memory-center {
+  flex-grow: 0.0001;
+}
+.plaque[data-open] .panel { min-width: 8.5rem; }
+.plaque[data-open] .memory-center { min-width: 11rem; }
+
+.plaque[data-open] .panel[data-open] {
+  /* widen only: the box keeps its height, sliding along the plaque */
+  flex-grow: 12;
+}
+
+.panel[data-open] .title { opacity: 0; }
+.panel[data-open] .title--tag { opacity: 1; }
+.panel[data-open] .title--tag::before { flex-grow: 0; }
+.panel[data-open] .tag { max-width: 100%; column-gap: var(--tag-split); }
+.panel[data-open] :is(.tag-a, .tag-b) { flex-grow: 1; }
+.panel[data-open] .preview {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--dur-reveal) ease var(--delay-reveal),
+    visibility 0s;
+}
+.plaque[data-open] .memory-center .fine { opacity: 0; }
+
+/* ---------- SOEV: four season rectangles ---------- */
+.soev-blocks {
+  --gap: var(--space-4);
+  container: soevblocks / size;
+  height: 100%;
+  display: flex;
+  justify-content: center; /* the four photos stay together in the middle; spare room goes to the sides */
+  align-items: center;
+  gap: var(--gap);
+}
+.soev-block {
+  /* portrait 2:3, like the photographs: as tall as the panel allows, unless four won't fit across */
+  flex: none;
+  width: min(calc((100cqi - 3 * var(--gap)) / 4), calc(100cqh * 2 / 3));
+  aspect-ratio: 2 / 3;
+  cursor: pointer;
+  background: var(--tile);
+  /* rise from the bottom, one after another */
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 150ms ease;
+}
+.panel[data-going] .soev-block { visibility: hidden; }
+.panel[data-open] .soev-block {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--dur-grow-bars) var(--ease-drawer) calc(var(--delay-reveal) + var(--i) * 60ms);
+}
+
+/* The click-through sketch of the SOEV homepage (lives in a <template>; only drawn inside the door) */
+.soev-sketch {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 3cqh 2.2cqw;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: max(11px, 1.7cqh);
+  line-height: 1.2;
+  color: #111;
+}
+.soev-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--soev-blue) 0%, var(--soev-blue) 22%, var(--soev-red) 100%);
+}
+
+.soev-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+}
+.soev-top span:last-child { justify-self: end; }
+.soev-logo {
+  font-family: 'futura-pt-condensed', 'Futura', 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  font-size: 2em;
+  line-height: 1;
+}
+
+.soev-row {
+  container: soevrow / size;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.8cqw;
+  padding-block: 2cqh;
+}
+.soev-tile {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+}
+.soev-photo {
+  display: block;
+  /* portrait 2:3, sized by whichever runs out first: column width or row height */
+  width: min(100%, calc((100cqh - 2em) * 2 / 3));
+  aspect-ratio: 2 / 3;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); /* keeps a blue tile visible on the blue sky */
+}
+.soev-caption { font-size: 1.1em; white-space: nowrap; }
+
+.soev-bottom {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+  font-size: 1.1em;
+}
+.soev-bottom span:first-child { justify-self: start; }
+
+/* ---------- Writing: three Substack sections, each with a description and its latest posts ---------- */
+.sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  container: sections / size;
+}
+.section {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline: var(--space-4);
+  overflow-y: auto; /* never clips: if text is enlarged (spacing tools, zoom), the compartment scrolls */
+}
+.section:first-child { padding-left: 0; }
+.section:last-child { padding-right: 0; }
+/* compartment rules, like the plaque: drawn as lines so they can draw down on open */
+.section + .section::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--color-red);
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 150ms ease;
+}
+/* Open: rules draw down, then each compartment's contents rise in, left to right */
+.section > * {
+  opacity: 0;
+  translate: 0 0.4rem;
+  transition: opacity 150ms ease, translate 150ms ease;
+}
+.panel[data-open] .section + .section::before {
+  transform: scaleY(1);
+  transition: transform var(--dur-grow-bars) var(--ease-drawer) calc(var(--dur-drawer) * 0.35);
+}
+.panel[data-open] .section > * {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--dur-reveal) ease calc(var(--dur-drawer) * 0.55 + var(--i) * 110ms + var(--j, 0) * 60ms),
+    translate var(--dur-reveal) var(--ease-drawer) calc(var(--dur-drawer) * 0.55 + var(--i) * 110ms + var(--j, 0) * 60ms);
+}
+.section > .section-desc { --j: 1; }
+.section > .section-posts { --j: 2; }
+.section-name {
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  padding-block: var(--space-1); /* ≥ 24px target */
+}
+.section-desc {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--color-ink-muted);
+}
+/* Latest posts sit at the bottom of the compartment, one line each: title … date */
+.section-posts {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long titles shorten with … instead of widening the column */
+  gap: var(--space-1);
+}
+.section-post {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  text-decoration: none;
+  padding-block: 3px; /* 24px target */
+}
+.post-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* full title on hover (title attribute) and for screen readers */
+}
+/* Short compartments (a short plate): the description keeps to two lines so the three posts still fit */
+@container sections (max-height: 10.5rem) {
+  .section-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+/* Room to spare (wide screens): titles may take two lines before shortening */
+@container sections (min-height: 13.5rem) {
+  .post-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+.post-date {
+  flex: none;
+  font-size: 0.6875rem;
+  text-align: right;
+  text-align-last: right;
+  color: var(--color-ink-muted);
+}
+.section-name:hover,
+.section-post:hover .post-title { text-decoration: underline; text-underline-offset: 3px; }
+.muted { color: var(--color-ink-muted); }
+
+/* ---------- Design & Art: columns grow down under the tag, like a bar chart ---------- */
+.paths {
+  list-style: none;
+  margin: 0;
+  padding: var(--tag-h) 0 0; /* the tag sits in this space once it has slid up */
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* equal halves under the tag, whatever the sketches hold */
+  column-gap: var(--tag-split);
+  pointer-events: none; /* the tag above stays clickable */
+}
+.paths li {
+  pointer-events: auto;
+  min-height: 0;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 150ms ease;
+}
+.panel[data-open] .paths li {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--dur-grow-bars) var(--ease-drawer) calc(var(--dur-drawer) * 0.6 + var(--i) * 60ms);
+}
+.path {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  border: var(--keyline) solid var(--col);
+  border-top: 0;
+  text-decoration: none;
+  transition: box-shadow 200ms ease;
+}
+/* Mirror the tag: Design (blue) set right, Art (black) set left */
+.path--a { --col: var(--color-tag-blue); text-align: right; align-items: flex-end; }
+.path--b { --col: var(--color-tag-black); text-align: left; align-items: flex-start; }
+.path-desc { text-align: inherit; text-wrap: balance; }
+.path:hover,
+.path:focus-visible {
+  box-shadow: inset 0 0 0 var(--keyline) var(--col); /* doubles the keyline */
+  outline: none;
+}
+.path:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.path-go {
+  margin-top: auto;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--col);
+  transition: translate 200ms var(--ease-drawer);
+}
+.path:hover .path-go,
+.path:focus-visible .path-go { translate: 0.25rem 0; }
+/* Each column sketches what's underneath, in keylines of its own colour (like the SOEV sketch). Decorative. */
+.path { container-type: inline-size; } /* the sketches size to their column */
+.path-sketch {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  margin-block: var(--space-2);
+  color: var(--col);
+  container-type: size; /* sketches fit the room left between the description and the arrow */
+}
+.path--a .path-sketch { justify-content: flex-end; }
+.path--b .path-sketch { justify-content: flex-start; }
+.path-sketch svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1; }
+.path-sketch svg * { vector-effect: non-scaling-stroke; }
+.path-sketch svg .thick { stroke-width: 2.5; }
+.path-sketch svg .mid { stroke-width: 1.5; }
+.path-sketch svg .faint { opacity: 0.55; }
+.path-sketch svg .dot,
+.path-sketch svg .solid,
+.path-sketch svg .cell.on { fill: currentColor; }
+.path-sketch svg .cell { opacity: 0.8; }
+/* Design: one small page per website */
+.path-sketch--sites { gap: var(--space-2); }
+.path-sketch svg.site-sketch {
+  width: min(calc((100% - 2 * var(--space-2)) / 3), 8.5rem, 160cqh); /* 160cqh: the full height at 16:10 */
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border: 1.5px solid currentColor;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+/* Art: squared stacks, sheets offset down and to the right, each at its piece's own shape */
+.path-sketch--stacks { gap: clamp(var(--space-2), 5cqi, var(--space-4)); padding-inline: var(--space-1); }
+.sketch-stack {
+  position: relative;
+  flex: none;
+  height: min(clamp(2.25rem, 15cqi, 4.25rem), calc(100cqh - 8px)); /* scales with the column, so four always fit; 8px for the sheets */
+  aspect-ratio: var(--ar);
+  max-width: 22cqi;
+  translate: 0 var(--dy);
+}
+.sketch-sheet,
+.sketch-face {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+  border: 1.5px solid currentColor;
+}
+.sketch-sheet { translate: calc(var(--k) * 4px) calc(var(--k) * 4px); }
+/* Inside each frame, one smaller solid shape */
+.sketch-mark { position: absolute; background: currentColor; }
+.sketch-mark--block { inset: 22% 24%; }
+.sketch-mark--circle { inset: 50% auto auto 50%; width: 46%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; }
+.sketch-mark--band { inset: 58% 14% 16%; }
+.sketch-mark--triangle { inset: 24% 26% 18%; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* The tag already names each column on the plaque; the label is for screen readers (and the phone stack) */
+.path-title {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---------- the door (click to grow through) ---------- */
+.door {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--color-bg);
+  pointer-events: none;
+  container: door / size;
+}
+.door--soev { background: transparent; } /* the plaque shows until the sketch fades in */
+.door-frame {
+  position: absolute;
+  inset: clamp(1rem, 4vw, 4rem);
+  border: var(--keyline) solid var(--color-red);
+  padding: var(--panel-pad);
+}
+.door-frame .caps-title { font-size: clamp(1.25rem, 3vw, 2.5rem); }
+
+/* ---------- Writing reveal: on a visitor's first open, a picture covers each section and is destroyed to show it ----------
+   Covers are made by src/scripts/writing-reveal.ts (none without JS). They never take clicks. Pieces may fly past their
+   section; the box clips them. The sections' contents stay hidden until every cover has gone, then fade in. */
+.section[data-covered] { overflow: visible; }
+.section > .wr-cover { opacity: 1; translate: none; transition: none; } /* not part of the contents' rise-in */
+.panel[data-veiled] .section > :not(.wr-cover) { opacity: 0; transition: none; }
+.section + .section::before { z-index: 3; } /* the red compartment rules stay on top */
+.wr-cover { position: absolute; inset: 0; z-index: 2; pointer-events: none; container-type: size; --pic: 72cqh; /* picture height */ }
+.wr-ground { position: absolute; inset: 0; background: var(--color-bg); }
+.wr-stage { position: absolute; inset: 0; }
+.wr-art,
+.wr-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(88cqw, var(--pic) * var(--ar));
+  aspect-ratio: var(--ar);
+}
+.wr-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wr-art--genes path { fill: var(--color-ink); }
+/* DiPartures: a frame the size of Shy1; the drawing is a bust standing on its bottom edge, with room above the head */
+.wr-frame { border: 1.5px solid var(--color-ink); }
+.wr-frame .wr-art--fig { top: auto; bottom: 0; translate: -50% 0; width: auto; height: 82%; }
+.wr-confetti { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wr-canvas { position: absolute; pointer-events: none; }
+
+/* Writing's door: a farewell set as a square in the thinnest Futura, centred in the frame */
+.door-frame--farewell { display: grid; place-items: center; }
+.farewell {
+  --w: clamp(10rem, 34vmin, 17rem);
+  width: var(--w);
+  height: var(--w); /* as tall as it is wide: a square */
+  margin: 0;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  align-items: center;
+  font-family: var(--font-body);
+  font-weight: var(--weight-light); /* Futura PT Light, the thinnest in the kit */
+  font-size: calc(var(--w) / 12);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.farewell-line { display: flex; justify-content: space-between; }
+.farewell-gap { width: 0.5em; } /* with the spacing either side, word gaps read wider than letter gaps */
+
+/* ---------- toggle (+ / −), shown only in the stack ---------- */
+.toggle { display: none; }
+
+/* ============================================================
+   Narrow: stacked plaque
+   ============================================================ */
+@container stage (max-width: 48rem) {
+  .plaque {
+    flex-direction: column;
+    align-items: stretch;
+    height: auto;
+    padding: var(--plate-pad-stack);
+  }
+
+  .memory-center,
+  .plaque[data-open] .memory-center { order: 0 !important; height: auto; flex: none; } /* content height, never stretched */
+  .plaque[data-open] .memory-center { min-width: 0; }
+  .plaque[data-open] .memory-center .fine { opacity: 1; }
+
+  .slab {
+    grid-template-rows: auto auto;
+    padding: 1.25rem 1.25rem 1.5rem;
+    gap: var(--space-4);
+  }
+  .name-box { grid-row: 1; height: 13rem; }
+  .slab { --name-share: 0.56; } /* the phone frame has room: a larger name, and a wider fine-print column under it */
+  .memory-center .fine { grid-row: 2; margin-top: 0; gap: var(--space-3); }
+  .memory-center .fine p { font-size: calc(var(--fine-w) / 14.4); letter-spacing: var(--track-fine); } /* phones have the room: keep it larger */
+
+  .panel,
+  .plaque[data-open] .panel,
+  .plaque[data-open] .panel[data-open] {
+    height: auto;
+    margin-top: 0;
+    min-width: 0;
+    flex: none;
+  }
+
+  .box {
+    grid-template: auto auto / minmax(0, 1fr);
+    min-height: 3.5rem;
+    row-gap: 0;
+  }
+
+  .title,
+  .panel[data-align] .title {
+    grid-area: 1 / 1;
+    place-self: center start;
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .panel[data-open] .title { opacity: 1; }
+  .title--tag,
+  .title--spread,
+  .title--fine { padding-right: 2.25rem; justify-self: stretch !important; }
+  .panel[data-closed] .title--tag { place-self: center stretch !important; display: block; }
+  .title--tag::before,
+  .title--tag::after { display: none; }
+  .tag,
+  .panel[data-open] .tag { margin-inline: 0; max-width: 12rem; font-size: calc(0.85rem * 1.3); column-gap: 0; }
+  .panel[data-open] .tag-a { flex-grow: 1; }
+  .panel[data-open] .tag-b { flex-grow: 0.55; } /* no columns under it here: keep the closed split */
+  .shrunk-label { display: none; }
+  .plaque[data-open] .panel:not([data-open]) :is(.closed-fine, .spread) { opacity: 1; }
+
+  .toggle {
+    display: block;
+    grid-area: 1 / 1;
+    place-self: center end;
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+  }
+  .toggle::before,
+  .toggle::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: var(--keyline);
+    margin-top: -1px;
+    background: var(--color-red);
+    transition: transform var(--dur-reveal) var(--ease-drawer);
+  }
+  .toggle::after { transform: rotate(90deg); }
+  .panel[data-open] .toggle::after { transform: rotate(0deg); }
+
+  /* height-based drawer in the stack */
+  .preview {
+    grid-area: 2 / 1;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition:
+      grid-template-rows var(--dur-drawer) var(--ease-drawer),
+      opacity var(--dur-reveal) ease,
+      visibility 0s linear var(--dur-reveal);
+  }
+  .panel[data-open] .preview {
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--dur-drawer) var(--ease-drawer),
+      opacity var(--dur-reveal) ease var(--delay-reveal),
+      visibility 0s;
+  }
+  .preview-inner {
+    overflow: hidden;
+    min-height: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column-reverse; /* preview first, Enter under it */
+    gap: var(--space-3);
+  }
+  .panel[data-open] .preview-inner { padding-top: var(--space-3); }
+  .open-title { display: none; }
+  .panel[data-bare] .open-head { display: flex; }
+  .panel[data-bare] .preview-inner { display: flex; }
+  .soev-blocks { height: 6.5rem; --gap: var(--space-2); }
+  .paths { padding-top: 0; height: auto; column-gap: var(--space-2); }
+  .path { min-height: 6rem; border-top: var(--keyline) solid var(--col); gap: var(--space-2); }
+  .path--a { text-align: left; align-items: flex-start; }
+  .path-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; font-size: 0.8125rem; }
+  .path-sketch { display: none; } /* the phone stack keeps its columns short */
+  .sections { grid-template-columns: minmax(0, 1fr); height: auto; container-type: normal; } /* size containment needs a fixed height */
+  .section + .section::before { display: none; }
+  .section,
+  .section:first-child,
+  .section:last-child { padding: var(--space-3) 0; }
+  .section + .section { border-left: 0; border-top: 1px solid var(--color-red); }
+  .section-posts { margin-top: var(--space-2); gap: var(--space-2); }
+  .section-post { flex-direction: column; gap: 0; }
+  .post-title { white-space: normal; }
+  .post-date { text-align: left; text-align-last: left; }
+}

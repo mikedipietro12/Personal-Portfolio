@@ -1,0 +1,19 @@
+---
+import { url } from '../config/site';
+---
+<a class="back" href={url('/')}><span aria-hidden="true">←</span> Memory Center</a>
+
+<style>
+  .back {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--track-fine);
+    font-size: var(--text-fine);
+    color: var(--color-red);
+    text-decoration: none;
+    padding-block: var(--space-2);
+    border-bottom: var(--keyline) solid currentColor;
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+// The bar that tops the Design and Art pages: tag colour, "MIKECLDI: DESIGN" in Futura PT Light capitals.
+// MIKECLDI links back to the Memory Center. Also drawn inside the click-through door, so the page lands where the door ends.
+import { url } from '../config/site';
+
+interface Props {
+  label: string;
+  bar: 'blue' | 'black';
+  /** In the door the bar is a picture of the page, not a live heading. */
+  decorative?: boolean;
+}
+const { label, bar, decorative = false } = Astro.props;
+---
+<header class={`section-bar section-bar--${bar}`}>
+  {decorative ? (
+    <span class="section-bar-text">MIKECLDI: {label}</span>
+  ) : (
+    <h1 class="section-bar-text">
+      <a href={url('/')} class="section-bar-home">MIKECLDI<span class="visually-hidden"> (back to the Memory Center)</span></a><span aria-hidden="true">:</span> {label}
+    </h1>
+  )}
+</header>
+
+<style is:global>
+  /* Global, not scoped: the bar is also cloned into the click-through door on the homepage. */
+  .section-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    min-height: clamp(3.5rem, 8vw, 6rem);
+    padding: var(--space-2) clamp(1rem, 4vw, 4rem);
+    background: var(--bar-bg);
+  }
+  /* Each bar keeps its half's side of the tag: DESIGN sits right (towards the join), ART sits left */
+  .section-bar--blue { --bar-bg: var(--color-tag-blue); --bar-ink: #ffffff; justify-content: flex-end; }
+  .section-bar--black { --bar-bg: var(--color-tag-black); --bar-ink: #e8e8e8; justify-content: flex-start; }
+  /* Capitals in Futura PT Light, the thinnest in the kit (the small tag on the plaque keeps its condensed outline) */
+  .section-bar-text {
+    font-family: var(--font-body);
+    font-weight: var(--weight-light);
+    font-size: clamp(1.75rem, 5vw, 3.75rem);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: var(--bar-ink);
+  }
+  .section-bar-home { color: inherit; text-decoration: none; }
+  .section-bar-home:focus-visible { outline-color: var(--bar-ink); outline-offset: 6px; }
+  .section-body { padding: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 4vw, 4rem); }
+  .section-body--flush { padding: 0; }
+</style>
