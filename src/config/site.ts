@@ -407,10 +407,11 @@ export const contact = {
   /** The address shown on the page, e.g. 'name@example.com'. Leave blank to hide it. */
   email: '',
   /**
-   * Where the form sends. Make a free form at formspree.io (it emails each message to you) and paste its endpoint,
-   * e.g. 'https://formspree.io/f/abcdwxyz'. Leave blank to hide the form (the dev server still shows it, with a note).
+   * Where the form sends: FormSubmit (formsubmit.co), which emails each message to you. The code is FormSubmit's alias
+   * for the inbox (the same one Atomic Simulations uses), so the address isn't in the page source.
+   * Leave blank to hide the form (the dev server still shows it, with a note).
    */
-  formEndpoint: '',
+  formEndpoint: 'https://formsubmit.co/655c74f989bdf81dd5e0f824de44321c',
   /** Subject line of the email each form message arrives as. */
   formSubject: 'New message from mikecldi.ca',
   /** Read by screen readers after "Contact" on the homepage plate; also the page's link preview. DRAFT */
@@ -418,8 +419,7 @@ export const contact = {
   /** The placard beside the form. DRAFT */
   placardTitle: 'Commissions',
   finePrint: 'Correspondence accepted at all hours. Replies dispatched in the order received.',
-  commissions:
-    'I take on illustration commissions, websites and teaching tools, and collaborations through Seasons of East Van. Tell me what you have in mind, when you need it, and roughly what your budget is.',
+  commissions: 'Questions? Ideas? Potential collaborations? Feel free to reach out with the form below.',
   formTitle: 'Send a message',
   sent: "Message received. I'll reply by email.",
   failed: "That didn't send. Please try again, or email me instead.",

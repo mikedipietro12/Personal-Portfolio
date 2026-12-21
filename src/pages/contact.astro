@@ -1,11 +1,11 @@
 ---
 // MIKECLDI: CONTACT. Reached from the small plate that hangs under the red slab.
 // A red bar (the slab's colour), then a commissions placard (with the address and a copy button) beside a short form.
-// The form posts to `contact.formEndpoint` (Formspree): with JS it sends in place and says so; without JS it is a
-// plain form post. Everything shown here comes from `contact` in src/config/site.ts.
+// The form posts to `contact.formEndpoint` (FormSubmit): with JS it sends in place and says so; without JS (or if the
+// in-place send fails or hangs) it is a plain form post that comes back here with ?sent=1. Everything shown here comes from `contact` in src/config/site.ts.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionBar from '../components/SectionBar.astro';
-import { contact } from '../config/site';
+import { contact, url } from '../config/site';
 
 const { email, formEndpoint } = contact;
 // The dev server shows the form even before it is connected, so it can be seen and styled; live builds hide it
@@ -44,7 +44,7 @@ const nothingYet = !email && !formEndpoint;
           >
             <h2 id="form-title" class="caps-title placard-title">{contact.formTitle}</h2>
             {!formEndpoint && (
-              <p class="plain-line dev-note">Dev only: this form isn't connected yet. Add a Formspree endpoint to <code>contact.formEndpoint</code> in site.ts. Live builds hide the form until then.</p>
+              <p class="plain-line dev-note">Dev only: this form isn't connected yet. Add a FormSubmit endpoint to <code>contact.formEndpoint</code> in site.ts. Live builds hide the form until then.</p>
             )}
             <div class="field">
               <label for="cf-name">Name</label>
@@ -59,9 +59,12 @@ const nothingYet = !email && !formEndpoint;
               <textarea id="cf-message" name="message" rows="7" required></textarea>
             </div>
             <input type="hidden" name="_subject" value={contact.formSubject} />
-            <!-- Left empty by people; bots fill it in and Formspree drops the message -->
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_next" value={new URL(url(`${contact.href}?sent=1`), Astro.site).href} />
+            <!-- Left empty by people; bots fill it in and FormSubmit drops the message -->
             <div class="trap" aria-hidden="true">
-              <label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+              <label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label>
             </div>
             <div class="form-foot">
               <button type="submit" class="send" disabled={!formEndpoint}>Send</button>
@@ -97,30 +100,56 @@ const nothingYet = !email && !formEndpoint;
     });
   }
 
-  // Send in place: the page stays, the message is confirmed beside the button
+  // Send in place: the page stays, the message is confirmed beside the button.
+  // FormSubmit's AJAX address is the form's with /ajax/ added. If that fails or gets no answer in 15 s (it can hang,
+  // e.g. before the form is activated for this site), send it the plain way instead: FormSubmit's own page, then back
+  // here with ?sent=1.
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const action = form?.getAttribute('action');
   if (form && action) {
     const status = form.querySelector<HTMLElement>('[data-form-status]')!;
     const send = form.querySelector<HTMLButtonElement>('.send')!;
+    const showSent = () => {
+      form.dataset.state = 'sent';
+      status.textContent = form.dataset.sent ?? '';
+    };
+    if (new URLSearchParams(location.search).get('sent') === '1') showSent();
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const data = new FormData(form);
+      if (data.get('_honey')) return;
+      const email = data.get('email');
+      if (email) data.set('_replyto', email);
       send.disabled = true;
       send.textContent = 'Sending…';
       status.textContent = '';
       delete form.dataset.state;
+
+      let done = false;
+      const plainSend = () => {
+        if (done) return;
+        done = true;
+        HTMLFormElement.prototype.submit.call(form);
+      };
+      const ctl = new AbortController();
+      const timer = window.setTimeout(() => { ctl.abort(); plainSend(); }, 15000);
       try {
-        const res = await fetch(action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-        if (!res.ok) throw new Error(String(res.status));
+        const res = await fetch(action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: ctl.signal,
+        });
+        const json = await res.json().catch(() => ({}));
+        window.clearTimeout(timer);
+        if (done) return;
+        if (!res.ok || String(json.success) === 'false') return plainSend();
+        done = true;
         form.reset();
-        form.dataset.state = 'sent';
-        status.textContent = form.dataset.sent ?? '';
-      } catch {
-        form.dataset.state = 'failed';
-        status.textContent = form.dataset.failed ?? '';
-      } finally {
+        showSent();
         send.disabled = false;
         send.textContent = 'Send';
+      } catch {
+        window.clearTimeout(timer);
+        plainSend();
       }
     });
   }

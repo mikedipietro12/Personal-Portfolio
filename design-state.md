@@ -128,7 +128,7 @@ _inclusive-personas not yet run. Users and the ability spectrum are captured in 
 - [ ] Art works: images in `src/assets/images/illustration/`, plus title, kind, year, collaborator, write-up, captions and alt text per piece in `artWorks` (user; write-ups then get a content-writer pass)
 - [x] Writing reveal: pace 1.5, once per visit (user, 2026-12-17)
 - [ ] SOEV collaborations layer (commissions + coverage): where it lives on the site. Links filed in `soevCollaborations` (site.ts), not shown yet (user, 2026-12-17)
-- [ ] Contact: the public email address and a Formspree endpoint go in `contact` (site.ts); until then the live /contact shows a stand-by line. Copy is DRAFT (user)
+- [ ] Contact: form now sends through FormSubmit (Atomic Simulations' inbox alias, 2026-12-21); a public email address is still optional in `contact` (site.ts). Copy is DRAFT (user)
 - [ ] Domain name (user). Also sets `site` in astro.config.mjs so share-card URLs stop reading example.com
 - [x] Adobe Fonts font display set to swap (user, review M4)
 
