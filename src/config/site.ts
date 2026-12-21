@@ -401,7 +401,7 @@ export const artWorks: ArtWork[] = [
 /**
  * Collaborations through Seasons of East Van: the /collaborations page, reached from the green SOEV rectangle.
  * A green bar ("MIKECLDI: COLLABORATIONS"), a plain line, then one list per group, top to bottom.
- * Each link opens in a new tab. `label`s are provisional: titles still to be confirmed against each page.
+ * Each link opens in a new tab.
  */
 export const soevCollaborations = {
   label: 'Collaborations',
@@ -421,8 +421,8 @@ export const soevCollaborations = {
       title: 'Coverage',
       items: [
         { label: "The Georgia Straight: What's in your fridge? Mike DiPietro from Seasons of East Van", href: 'https://www.straight.com/music/whats-in-your-fridge-mike-dipietro-from-seasons-of-east-van' },
-        { label: 'YouTube video (title to confirm)', href: 'https://www.youtube.com/watch?v=X5BjaXQt6Zs' },
-        { label: 'YouTube video (title to confirm)', href: 'https://www.youtube.com/watch?v=bHPC_9ERsLk' },
+        { label: 'YouTube: Seasons of East Van, by Derek Kwan', href: 'https://www.youtube.com/watch?v=X5BjaXQt6Zs' },
+        { label: 'YouTube: Other Side of the Lens', href: 'https://www.youtube.com/watch?v=bHPC_9ERsLk' },
       ],
     },
   ],
