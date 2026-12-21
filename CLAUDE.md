@@ -37,6 +37,12 @@ taste documents or visual language. The look comes only from this project's desi
   back to those. To get new posts onto the live site, run `npm run build` locally and commit the updated JSON.
 - Design & Art pages: `/design` and `/art`, both built by `src/components/SectionPage.astro` under a static
   `SectionBar` (tag colour, "MIKECLDI: DESIGN" / "MIKECLDI: ART"; MIKECLDI links home). Their contents are round 2.
+- Contact: a small acrylic plate reading CONTACT (`src/components/plaque/ContactPlate.astro`, styles in `plaque.css`)
+  drops down under the plaque while the red slab is hovered or focused; wide touch screens tap the slab (`data-contact`,
+  set in `plaque.ts`); phones show it under the stack all the time. Two copies (hang / stack), one hidden by CSS.
+  Clicking grows it into `/contact` (`src/pages/contact.astro`): red `SectionBar`, a commissions placard with the address
+  and a copy button, and a form posting to Formspree. Address, endpoint and copy live in `contact` in `site.ts`; with no
+  endpoint the live build hides the form (the dev server shows it with a note).
 - Art page: a table of stacks (`src/components/art/ArtTable.astro`, `src/scripts/art-table.ts`, `src/styles/art-table.css`),
   fed by `artWorks` in `site.ts` (first piece = the finished work on top; images in `src/assets/images/illustration/`).
   Drawer spread, squared stacks, loosely laid out: large stacks in rows shared out evenly, spaced by each stack's real

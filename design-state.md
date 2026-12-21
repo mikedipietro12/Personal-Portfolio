@@ -112,6 +112,7 @@ _inclusive-personas not yet run. Users and the ability spectrum are captured in 
 | 2026-12-17 | user + builder | Plate size from the lab sliders: **92% of the screen wide, 52% tall** (`--plate-w`, `--plate-h`; never under 28rem tall), replacing fill-the-screen. Phones: the stack plate is content height again. Contents refitted for the shorter boxes: SOEV photos sit together in the middle with a fixed gap (was spread edge to edge); Design & Art sketches fit the height left between the description and the arrow (were overlapping); Writing descriptions keep to two lines in short compartments so three posts fit; box padding slims on a short plate | "width 92 height 52 … the images are too far from one another, and the art and design things are overlapping" |
 | 2026-12-17 | user | Memory Center fine print smaller on wide screens: size = name-block width / 17.5 (was / 14.4), tracking 0.13em so the justified lines fill with letters rather than word gaps; margin and block gap scale with it. Same width as the name block, edges still aligned. Phones unchanged | "the text under memory center now needs to be smaller" (it ran nearly to the plate's bottom on the 52% plate) |
 | 2026-12-17 | user | DESIGN \| ART tag reaches a little closer to its box's edges: the Design & Art box has half the side margin of the others (wide screens); the open columns move out with the tag so they stay under it. Phones unchanged | "the blue and black bars need to extend ever so slightly further to the edges" |
+| 2026-12-21 | user + builder | Contact: hovering the red slab drops a small acrylic plate reading CONTACT under the plaque (red keyline box, same plate material, drawer glide). Focus shows it too; wide touch screens tap the slab; phones show it under the stack always. Click grows it into `/contact`: red bar MIKECLDI: CONTACT (centred, the slab's colour), a Commissions placard (fine print, plain note, address + copy button) beside a Send a message form (name, email, message) posting to Formspree. Copy DRAFT in `contact` (site.ts) | "when the red area is hovered over, a contact button box should appear underneath the plaque"; form + email link; commissions note |
 
 ## Open Questions
 - [x] SOEV preview: sketch by default, live behind a setting
@@ -127,6 +128,7 @@ _inclusive-personas not yet run. Users and the ability spectrum are captured in 
 - [ ] Art works: images in `src/assets/images/illustration/`, plus title, kind, year, collaborator, write-up, captions and alt text per piece in `artWorks` (user; write-ups then get a content-writer pass)
 - [x] Writing reveal: pace 1.5, once per visit (user, 2026-12-17)
 - [ ] SOEV collaborations layer (commissions + coverage): where it lives on the site. Links filed in `soevCollaborations` (site.ts), not shown yet (user, 2026-12-17)
+- [ ] Contact: the public email address and a Formspree endpoint go in `contact` (site.ts); until then the live /contact shows a stand-by line. Copy is DRAFT (user)
 - [ ] Domain name (user). Also sets `site` in astro.config.mjs so share-card URLs stop reading example.com
 - [x] Adobe Fonts font display set to swap (user, review M4)
 
