@@ -36,8 +36,8 @@ taste documents or visual language. The look comes only from this project's desi
   successful local build saves the posts to `src/data/substack/<section>.json` (committed), and the live build falls
   back to those. To get new posts onto the live site, run `npm run build` locally and commit the updated JSON.
 - Design & Art pages: `/design` and `/art`, both built by `src/components/SectionPage.astro` under a static
-  `SectionBar` (tag colour, "MIKECLDI: DESIGN" / "MIKECLDI: ART"; MIKECLDI links home). Their contents are round 2.
-- Contact: a small acrylic plate reading CONTACT (`src/components/plaque/ContactPlate.astro`, styles in `plaque.css`)
+  `SectionBar` (tag colour, "MIKECLDI: DESIGN" / "MIKECLDI: ART"; both << at the left edge and MIKECLDI link home). Their contents are round 2.
+- Contact: a small red tab with CONTACT in plain white text (`src/components/plaque/ContactPlate.astro`, styles in `plaque.css`)
   drops down under the plaque while the red slab is hovered or focused; wide touch screens tap the slab (`data-contact`,
   set in `plaque.ts`); phones show it under the stack all the time. Two copies (hang / stack), one hidden by CSS.
   Clicking grows it into `/contact` (`src/pages/contact.astro`): red `SectionBar`, a commissions placard with the address

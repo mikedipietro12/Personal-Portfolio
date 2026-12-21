@@ -778,63 +778,61 @@
 .farewell-line { display: flex; justify-content: space-between; }
 .farewell-gap { width: 0.5em; } /* with the spacing either side, word gaps read wider than letter gaps */
 
-/* ---------- Contact: a small plate that hangs under the plaque while the red slab is hovered ----------
-   Same white acrylic as the plaque, a red keyline box inside, CONTACT in the panel titles' caps. It drops down from the
-   plate's bottom edge like a drawer pulled out (opens on --dur-drawer, closes on --dur-drawer-close). Hover = focus =
-   tap: :hover on pointers that hover, focus inside it for keyboards, [data-contact] set by plaque.ts for wide touch screens. */
+/* ---------- Contact: a small red rectangle that hangs under the plaque while the red slab is hovered ----------
+   A plain red tab with CONTACT in simple white text, centred under the slab. It drops down from the plate's bottom
+   edge like a drawer pulled out (opens on --dur-drawer, closes on --dur-drawer-close). Hover = focus = tap: :hover on
+   pointers that hover, focus inside it for keyboards, [data-contact] set by plaque.ts for wide touch screens. */
 .contact--stack { display: none; } /* phones only, see the stack below */
 .contact--hang {
-  --contact-gap: clamp(0.75rem, 2.2vmin, 1.25rem);
+  --contact-gap: clamp(0.5rem, 1.5vmin, 0.875rem);
   position: absolute;
   top: 100%;
   inset-inline: 0;
   z-index: 6; /* above the room light */
-  padding-top: var(--contact-gap); /* a see-through bridge over the gap, so the pointer can cross from slab to plate */
+  display: flex;
+  justify-content: center;
+  padding-top: var(--contact-gap); /* a see-through bridge over the gap, so the pointer can cross from slab to tab */
   pointer-events: none;
 }
 .contact-plate {
-  display: block;
-  height: clamp(3rem, 7dvh, 4rem);
-  padding: var(--plate-pad);
-  background-color: var(--color-plate);
-  background-image: var(--plate-sheen);
-  box-shadow: var(--plate-edge), var(--plate-shadow);
-  color: var(--color-ink);
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  background: var(--color-red);
+  color: var(--color-on-red);
   text-decoration: none;
 }
-.contact-box {
-  height: 100%;
-  display: grid;
-  place-items: center;
-  border: var(--keyline) solid var(--color-red);
-  transition: box-shadow 200ms ease;
-}
 .contact-title {
-  font-size: clamp(0.8rem, 1.1vw, 1.1rem);
-  margin-right: calc(var(--track-title) * -1); /* the last letter's tracking would push the word off centre */
+  display: block;
+  font-family: var(--font-body);
+  font-weight: var(--weight-book);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-right: -0.12em; /* the last letter's tracking would push the word off centre */
   white-space: nowrap;
 }
-.contact-plate:hover .contact-box { box-shadow: inset 0 0 0 var(--keyline) var(--color-red); } /* doubles the keyline */
+.contact-plate:hover .contact-title { text-decoration: underline; text-underline-offset: 0.2em; }
 .contact-plate:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
 
 /* Hidden: clipped away above its own top edge and lifted a little, as if still behind the plate */
 .contact--hang .contact-plate {
   opacity: 0;
   translate: 0 calc(var(--contact-gap) * -0.75);
-  clip-path: inset(0 -1rem 100% -1rem);
+  clip-path: inset(0 -0.5rem 100% -0.5rem);
   transition:
     opacity var(--dur-reveal) ease,
     translate var(--dur-drawer-close) var(--ease-drawer),
     clip-path var(--dur-drawer-close) var(--ease-drawer);
 }
-/* Shown: pulled down into place; the clip opens wide enough to keep the acrylic edge and the shadow */
+/* Shown: pulled down into place; the clip opens a little past the tab so a focus ring isn't cut off */
 .memory-center:focus-within .contact--hang,
 .memory-center[data-contact] .contact--hang { pointer-events: auto; }
 .memory-center:focus-within .contact-plate,
 .memory-center[data-contact] .contact-plate {
   opacity: 1;
   translate: 0 0;
-  clip-path: inset(-0.5rem -1rem -3rem -1rem);
+  clip-path: inset(-0.5rem);
   transition:
     opacity var(--dur-reveal) ease,
     translate var(--dur-drawer) var(--ease-drawer),
@@ -845,7 +843,7 @@
   .memory-center:hover .contact-plate {
     opacity: 1;
     translate: 0 0;
-    clip-path: inset(-0.5rem -1rem -3rem -1rem);
+    clip-path: inset(-0.5rem);
     transition:
       opacity var(--dur-reveal) ease,
       translate var(--dur-drawer) var(--ease-drawer),
@@ -854,7 +852,7 @@
 }
 /* A short screen leaves little wall under the plate: give the page room to hang the plate in (it scrolls a little) */
 @media (max-height: 37rem) and (min-width: 48.01rem) {
-  .plaque-stage { padding-bottom: calc(var(--wall-margin) + 5.5rem); }
+  .plaque-stage { padding-bottom: calc(var(--wall-margin) + 3rem); }
 }
 
 /* ---------- toggle (+ / −), shown only in the stack ---------- */
@@ -878,9 +876,9 @@
 
   /* No hover here: the Contact plate hangs under the stack all the time */
   .contact--hang { display: none; }
-  .contact--stack { display: block; width: min(100%, var(--plate-w)); }
-  .contact--stack .contact-plate { height: 4rem; padding: 0.75rem; }
-  .contact--stack .contact-title { font-size: 1.1rem; }
+  .contact--stack { display: flex; justify-content: center; width: min(100%, var(--plate-w)); }
+  .contact--stack .contact-plate { padding: 0.6rem 1.1rem; } /* a little larger for a thumb: about 40px tall */
+  .contact--stack .contact-title { font-size: 0.875rem; }
 
   .slab {
     grid-template-rows: auto auto;

@@ -1,13 +1,14 @@
 /**
  * The plaque: open on intent, settle instantly, click to grow through.
  *
- * - Fine pointer: hover opens; moving off the open panel (anywhere but another panel) closes it.
+ * - Fine pointer: hover opens; moving off the open panel onto the wall closes it. Onto another panel opens that one;
+ *   onto the red slab keeps it open (nothing moves under the pointer) until the pointer leaves the slab.
  * - Keyboard: focus inside a panel opens it; Esc closes.
  * - Touch, or the stacked layout: first tap opens, tapping the title again closes, Enter → goes through.
  * - Click (unmodified) on an open panel: the panel grows to fill the screen, then navigates in the same tab.
  *   SOEV instead: its four season rectangles slide into place on a sketch of the SOEV homepage.
  *   Cmd/Ctrl/Shift/Alt/middle clicks are left alone (new tab, no animation). No JS = plain links.
- * - Contact: a small plate hangs under the plaque while the red slab is hovered or focused (CSS). On a wide touch
+ * - Contact: a small red tab hangs under the plaque while the red slab is hovered or focused (CSS). On a wide touch
  *   screen a tap on the slab shows it (data-contact) and a tap elsewhere hides it. Clicking it grows into /contact.
  */
 
@@ -83,12 +84,7 @@ function initPlaque(plaque: HTMLElement) {
       if (e.pointerType === 'touch' || isStacked() || current !== panel) return;
       // Short grace period: crossing the gap to a neighbouring panel opens that one instead.
       // If a keyboard user is working in a panel, go back to that one rather than closing.
-      window.clearTimeout(closeTimer);
-      closeTimer = window.setTimeout(() => {
-        const kb = keyboardPanel();
-        if (kb) open(kb);
-        else close();
-      }, 120);
+      scheduleClose();
     });
 
     panel.addEventListener('pointerdown', () => {
@@ -103,6 +99,26 @@ function initPlaque(plaque: HTMLElement) {
 
     panel.addEventListener('click', (e) => onClick(e, panel));
   }
+
+  /**
+   * Close the open panel after a short grace period. The pointer resting on the red slab keeps the layout as it is:
+   * closing then would slide the slab (and its neighbours) out from under the pointer, which lands on a panel and
+   * opens it again, over and over, as a flicker. The panel closes once the pointer leaves the slab for the wall.
+   */
+  function scheduleClose() {
+    window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => {
+      if (center?.matches(':hover')) return;
+      const kb = keyboardPanel();
+      if (kb) open(kb);
+      else close();
+    }, 120);
+  }
+
+  center?.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'touch' || isStacked() || !current) return;
+    scheduleClose(); // crossing straight into a panel opens that one instead (its pointerenter cancels this)
+  });
 
   /** The panel holding keyboard focus (focus-visible), if any. */
   function keyboardPanel(): HTMLElement | null {
