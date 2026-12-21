@@ -1,12 +1,37 @@
 ---
-// Open SOEV panel: four plain season rectangles, evenly spaced across the panel.
-// The <template> is the click-through art: a sketch of the SOEV homepage
+// Open SOEV panel: four season rectangles, evenly spaced across the panel. Each is a link with its destination
+// written in the middle (`soevLinks`, left to right; colours from `soevSeasons`). How each click leaves the page is
+// its `door` (src/scripts/plaque.ts): 'site' and 'about' slide the rectangles onto the sketch below; 'fill' grows the
+// rectangle to fill the screen in its colour (onto a page here, it settles into that page's bar: its own template).
+// The panel's <template> is the click-through art: a sketch of the SOEV homepage
 // (design/references/02-soev-homepage.png) that the rectangles slide into before the real site loads.
-// Decorative: the panel's link and description carry the meaning.
-import { soevSeasons, soevCorners } from '../../../config/site';
+import { soevSeasons, soevLinks, soevCorners, soevCollaborations, url } from '../../../config/site';
+import SectionBar from '../../SectionBar.astro';
+
+const blocks = soevLinks.map((l, i) => ({
+  ...l,
+  colour: soevSeasons[i]?.colour ?? 'transparent',
+  local: l.href.startsWith('/'),
+  to: l.href.startsWith('/') ? url(l.href) : l.href,
+}));
 ---
-<div class="soev-blocks" aria-hidden="true">
-  {soevSeasons.map((s, i) => <span class="soev-block" style={`--tile: ${s.colour}; --i: ${i}`}></span>)}
+<div class="soev-blocks">
+  {blocks.map((b, i) => (
+    <div class="soev-slot">
+      {b.to ? (
+        <a class="soev-block" href={b.to} data-soev-door={b.door} style={`--tile: ${b.colour}; --i: ${i}`}>
+          <span class="caps-title soev-label">{b.label}</span><span class="visually-hidden">: {b.spoken}</span>
+        </a>
+      ) : (
+        <span class="soev-block" style={`--tile: ${b.colour}; --i: ${i}`}>
+          <span class="caps-title soev-label">{b.label}</span><span class="visually-hidden"> (link coming soon)</span>
+        </span>
+      )}
+      {b.to && b.local && b.door === 'fill' && (
+        <template data-door-art><SectionBar label={soevCollaborations.label} bar="green" decorative /></template>
+      )}
+    </div>
+  ))}
 </div>
 
 <template data-door-art>
@@ -26,7 +51,7 @@ import { soevSeasons, soevCorners } from '../../../config/site';
       ))}
     </div>
     <div class="soev-bottom soev-chrome">
-      {soevCorners.bottom.map((label) => <span>{label}</span>)}
+      {soevCorners.bottom.map((label) => <span data-light-up={label === soevCorners.lightUp ? '' : undefined}>{label}</span>)}
     </div>
   </div>
 </template>

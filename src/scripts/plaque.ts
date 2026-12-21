@@ -6,7 +6,9 @@
  * - Keyboard: focus inside a panel opens it; Esc closes.
  * - Touch, or the stacked layout: first tap opens, tapping the title again closes, Enter → goes through.
  * - Click (unmodified) on an open panel: the panel grows to fill the screen, then navigates in the same tab.
- *   SOEV instead: its four season rectangles slide into place on a sketch of the SOEV homepage.
+ *   SOEV instead: each season rectangle is its own link (`data-soev-door`). Main Website (and the panel's gaps) and
+ *   About: the four rectangles slide into place on a sketch of the SOEV homepage (About then lights its corner).
+ *   Collaborations and Instagram: the rectangle grows to fill the screen in its colour.
  *   Cmd/Ctrl/Shift/Alt/middle clicks are left alone (new tab, no animation). No JS = plain links.
  * - Contact: a small red tab hangs under the plaque while the red slab is hovered or focused (CSS). On a wide touch
  *   screen a tap on the slab shows it (data-contact) and a tap elsewhere hides it. Clicking it grows into /contact.
@@ -194,6 +196,9 @@ function initPlaque(plaque: HTMLElement) {
       return;
     }
 
+    // A SOEV rectangle with no link yet (e.g. Instagram before its address is in) goes nowhere, not to the panel's href
+    if (!a && (e.target as Element).closest('span.soev-block')) return;
+
     // Where are we going? A link inside the preview goes to itself; the title goes to the panel's href.
     const target = a && !isTitle ? a.getAttribute('href') : panel.dataset.href;
     if (!target || target.startsWith('#')) {
@@ -217,18 +222,25 @@ function initPlaque(plaque: HTMLElement) {
     if (going) return;
     going = true;
 
-    // A link with its own door art (a Design & Art column) grows from itself, into its own page.
+    // A SOEV rectangle says how it leaves: 'site' / 'about' slide onto the homepage sketch, 'fill' grows in its colour.
+    const soevDoor = link?.dataset.soevDoor;
+    const fill = soevDoor === 'fill';
+    // A link with its own door art (a Design & Art column, the Collaborations rectangle) grows from itself, into its
+    // own page. So does a 'fill' rectangle with none (Instagram): a plain sheet of its colour.
     const ownArt = link?.parentElement?.querySelector<HTMLTemplateElement>(':scope > template[data-door-art]') ?? null;
-    const box = ownArt ? link! : (panel.querySelector<HTMLElement>('.box') ?? panel);
+    const box = ownArt || fill ? link! : (panel.querySelector<HTMLElement>('.box') ?? panel);
     const r = box.getBoundingClientRect();
     const door = document.createElement('div');
-    door.className = `door door--${panel.dataset.panel ?? panel.dataset.door}`;
+    door.className = fill ? 'door door--fill' : `door door--${panel.dataset.panel ?? panel.dataset.door}`;
     door.setAttribute('aria-hidden', 'true');
+    const tile = fill ? getComputedStyle(link!).getPropertyValue('--tile').trim() : '';
+    if (tile) door.style.setProperty('--tile', tile);
 
-    const art = ownArt ?? panel.querySelector<HTMLTemplateElement>('template[data-door-art]');
+    // The panel's own door art is the one directly in its preview (rectangles and columns keep theirs beside them)
+    const art = ownArt ?? (fill ? null : panel.querySelector<HTMLTemplateElement>('.preview-body > template[data-door-art], :scope > template[data-door-art]'));
     if (art) {
       door.append(art.content.cloneNode(true));
-    } else {
+    } else if (!fill) {
       const frame = document.createElement('div');
       frame.className = 'door-frame';
       const title = document.createElement('span');
@@ -239,10 +251,14 @@ function initPlaque(plaque: HTMLElement) {
     }
     document.body.append(door);
 
-    const sliding = panel.dataset.panel === 'soev' && !reduce.matches;
+    const sliding = panel.dataset.panel === 'soev' && !fill && !reduce.matches;
     const duration = sliding ? cssMs('--dur-slide', 750) : cssMs('--dur-grow', 500);
+    // About: once the sketch is up, its About corner lights up and stays lit a moment
+    const lightUp = soevDoor === 'about' ? door.querySelector<HTMLElement>('[data-light-up]') : null;
+    const lightMs = lightUp ? cssMs('--dur-light-up', 300) : 0;
     // A door with a message to read (template[data-hold]) stays up a moment before leaving
-    const hold = art?.hasAttribute('data-hold') ? cssMs('--hold-door-message', 1600) : 0;
+    const hold = (art?.hasAttribute('data-hold') ? cssMs('--hold-door-message', 1600) : 0)
+      + (lightUp ? lightMs + cssMs('--hold-light-up', 450) : 0);
     let left = false;
     const go = () => {
       if (left) return;
@@ -267,9 +283,26 @@ function initPlaque(plaque: HTMLElement) {
         { duration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' },
       );
     }
+    // Collaborations: the sheet of green gives way to the page, leaving only its bar (the same green) at the top
+    if (fill && art) {
+      const page = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim() || '#ffffff';
+      door.animate([{ backgroundColor: tile }, { backgroundColor: page }], {
+        duration: duration * 0.5,
+        delay: duration * 0.5,
+        easing: 'ease-in-out',
+        fill: 'both',
+      });
+    }
     anim.finished
       .then(() => {
         window.clearTimeout(fallback);
+        lightUp?.animate(
+          [
+            { backgroundColor: 'rgb(255 255 255 / 0)', boxShadow: '0 0 0 0.4em rgb(255 255 255 / 0)' },
+            { backgroundColor: '#ffffff', boxShadow: '0 0 0 0.4em #ffffff' },
+          ],
+          { duration: lightMs, easing: 'ease-out', fill: 'forwards' },
+        );
         window.setTimeout(go, hold);
       })
       .catch(go);

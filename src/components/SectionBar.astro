@@ -1,11 +1,12 @@
 ---
-// The bar that tops the Design, Art and Contact pages: tag colour (red for Contact, after the slab), "MIKECLDI: DESIGN" in Futura PT Light capitals.
+// The bar that tops the Design, Art, Contact and Collaborations pages: tag colour (red for Contact, after the slab;
+// SOEV green for Collaborations, after its rectangle), "MIKECLDI: DESIGN" in Futura PT Light capitals.
 // << (at the bar's left edge) and MIKECLDI both link back to the Memory Center. Also drawn inside the click-through door, so the page lands where the door ends.
 import { url } from '../config/site';
 
 interface Props {
   label: string;
-  bar: 'blue' | 'black' | 'red';
+  bar: 'blue' | 'black' | 'red' | 'green';
   /** In the door the bar is a picture of the page, not a live heading. */
   decorative?: boolean;
 }
@@ -45,6 +46,8 @@ const { label, bar, decorative = false } = Astro.props;
   /* Each bar keeps its half's side of the tag: DESIGN sits right (towards the join), ART sits left */
   .section-bar--blue { --bar-bg: var(--color-tag-blue); --bar-ink: #ffffff; --bar-align: end; }
   .section-bar--black { --bar-bg: var(--color-tag-black); --bar-ink: #e8e8e8; --bar-align: start; }
+  /* Collaborations grows out of the green SOEV rectangle: its bar is that green, in ink (15:1) */
+  .section-bar--green { --bar-bg: var(--soev-green); --bar-ink: var(--color-ink); --bar-align: start; }
   /* Contact hangs from the red slab, the plaque's centre: its bar is the slab's red, words centred on the page
      (a matching empty column on the right balances the << on the left) */
   .section-bar--red {

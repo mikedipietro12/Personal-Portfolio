@@ -393,6 +393,7 @@
   align-items: center;
   gap: var(--gap);
 }
+.soev-slot { display: contents; } /* holds a rectangle and its own door picture, if it has one */
 .soev-block {
   /* portrait 2:3, like the photographs: as tall as the panel allows, unless four won't fit across */
   flex: none;
@@ -400,10 +401,29 @@
   aspect-ratio: 2 / 3;
   cursor: pointer;
   background: var(--tile);
+  /* its destination, centred, in small ink capitals (ink reads on all four colours, 6:1 on the red, the lowest) */
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+  text-decoration: none;
   /* rise from the bottom, one after another */
   clip-path: inset(100% 0 0 0);
   transition: clip-path 150ms ease;
 }
+.soev-label {
+  /* The condensed bold of the DESIGN | ART tag, so the longest word (COLLABORATIONS, 6.9em wide) fits on one line.
+     Sized to the rectangle: about 9px on a phone, up to 14px on a wide screen. */
+  font-family: var(--font-condensed);
+  font-size: clamp(0.5rem, 13cqi, 0.875rem);
+  letter-spacing: 0.06em;
+  margin-right: -0.06em; /* the last letter's tracking, so the word sits truly centred */
+  text-align: center;
+  white-space: nowrap;
+}
+span.soev-block { cursor: default; } /* no link yet */
+/* the focus ring sits inside: the rectangle's clip would hide one drawn outside it */
+.soev-block:focus-visible { outline-offset: -6px; }
 .panel[data-going] .soev-block { visibility: hidden; }
 .panel[data-open] .soev-block {
   clip-path: inset(0 0 0 0);
@@ -723,6 +743,8 @@
   container: door / size;
 }
 .door--soev { background: transparent; } /* the plaque shows until the sketch fades in */
+/* A SOEV rectangle growing to fill the screen: its colour is set from the rectangle by plaque.ts */
+.door--fill { background: var(--tile, var(--color-bg)); }
 .door-frame {
   position: absolute;
   inset: clamp(1rem, 4vw, 4rem);

@@ -12,6 +12,9 @@ export const site = {
 
 export const links = {
   seasonsOfEastVan: 'https://seasonsofeastvan.com',
+  soevAbout: 'https://seasonsofeastvan.com/About',
+  /** The SOEV Instagram profile, e.g. 'https://www.instagram.com/<handle>/'. Blank = its rectangle shows but isn't a link yet. */
+  soevInstagram: 'https://www.instagram.com/seasonsofeastvan/',
   /** Your Substack home, e.g. 'https://yourname.substack.com'. Leave blank until you have it. */
   substack: 'https://mikecldi.substack.com',
   /** Where people can buy the gradebook (your Teachers Pay Teachers store; swap for the product page if you prefer). */
@@ -51,8 +54,8 @@ export const postsPerSection = 3;
 
 /**
  * The four seasons, left to right (as on seasonsofeastvan.com). Swap colours freely.
- * Open SOEV panel: four plain rectangles. Click: they slide into place on a sketch of the SOEV homepage,
- * then the real site loads.
+ * The open SOEV panel shows them as four rectangles (one per entry in `soevLinks`, same order), and the click-through
+ * sketch of the SOEV homepage uses them as its four photo tiles, captioned with these labels.
  */
 export const soevSeasons = [
   { label: 'Fall 2026', colour: '#fd696c' },
@@ -61,12 +64,29 @@ export const soevSeasons = [
   { label: 'Winter 2026', colour: '#8edcee' },
 ];
 
-/** SOEV's own corner navigation, drawn in the click-through sketch. */
+/**
+ * Where each SOEV rectangle goes, left to right (its colour is the season in the same place in `soevSeasons`).
+ * `label` is written in the middle of the rectangle; `spoken` is added for screen readers, so the destination is plain.
+ * `door` is how the click leaves the page:
+ *   'site'  = the four rectangles slide into place on a sketch of the SOEV homepage, then the site loads;
+ *   'about' = the same slide, then the sketch's About corner lights up;
+ *   'fill'  = the rectangle grows to fill the screen in its own colour (onto a page here: it settles into that page's bar).
+ * A blank `href` shows the rectangle and its label without a link.
+ */
+export const soevLinks: { label: string; spoken: string; href: string; door: 'site' | 'about' | 'fill' }[] = [
+  { label: 'Main Website', spoken: 'seasonsofeastvan.com', href: links.seasonsOfEastVan, door: 'site' },
+  { label: 'About', spoken: 'the About page on seasonsofeastvan.com', href: links.soevAbout, door: 'about' },
+  { label: 'Collaborations', spoken: 'commissions and coverage through Seasons of East Van', href: '/collaborations', door: 'fill' },
+  { label: 'Instagram', spoken: 'Seasons of East Van on Instagram', href: links.soevInstagram, door: 'fill' },
+];
+
+/** SOEV's own corner navigation, drawn in the click-through sketch. `lightUp` is the corner the About rectangle lights. */
 export const soevCorners = {
   topLeft: 'Projects',
   topCentre: 'SoEV',
   topRight: 'Seasons',
   bottom: ['Art', 'Explore', 'Shop', 'About'],
+  lightUp: 'About',
 };
 
 /** The Memory Center: the red slab in the middle. */
@@ -379,19 +399,32 @@ export const artWorks: ArtWork[] = [
 ];
 
 /**
- * Collaborations through Seasons of East Van: commissioned work and press coverage.
- * NOT SHOWN ANYWHERE YET. Noted for a future "layer" (where it lives on the site is still open).
- * `label`s are provisional: titles still to be confirmed against each page.
+ * Collaborations through Seasons of East Van: the /collaborations page, reached from the green SOEV rectangle.
+ * A green bar ("MIKECLDI: COLLABORATIONS"), a plain line, then one list per group, top to bottom.
+ * Each link opens in a new tab. `label`s are provisional: titles still to be confirmed against each page.
  */
 export const soevCollaborations = {
-  commissions: [
-    { label: 'gravitypope journal: Seasons of East Van staff styles', href: 'https://www.gravitypope.com/blogs/journal/seasons-of-east-van-staff-styles' },
-    { label: 'The Georgia Straight, 2 April 2026 (PressReader)', href: 'https://www.pressreader.com/canada/the-georgia-straight/20260402/page/1' },
-  ],
-  coverage: [
-    { label: "The Georgia Straight: What's in your fridge? Mike DiPietro from Seasons of East Van", href: 'https://www.straight.com/music/whats-in-your-fridge-mike-dipietro-from-seasons-of-east-van' },
-    { label: 'YouTube video (title to confirm)', href: 'https://www.youtube.com/watch?v=X5BjaXQt6Zs' },
-    { label: 'YouTube video (title to confirm)', href: 'https://www.youtube.com/watch?v=bHPC_9ERsLk' },
+  label: 'Collaborations',
+  plainLine: 'Work made with others through Seasons of East Van, and the people who wrote about it.',
+  groups: [
+    {
+      title: 'Commissions',
+      items: [
+        { label: 'CBC News: Valley Buds', href: 'https://www.cbc.ca/news/canada/british-columbia/valley-buds-farm-flowers-csa-antisocial-skate-shop-1.5288303' },
+        { label: 'CBC News: Slice of Life', href: 'https://www.cbc.ca/news/canada/british-columbia/slice-life-east-vancouver-creator-network-1.5190851' },
+        { label: 'gravitypope journal: Vancouver staff styles, spring 2024', href: 'https://www.gravitypope.com/blogs/journal/seasons-of-east-van-gravitypope-vancouver-staff-styles-spring-24' },
+        { label: 'gravitypope journal: Seasons of East Van staff styles', href: 'https://www.gravitypope.com/blogs/journal/seasons-of-east-van-staff-styles' },
+        { label: 'The Georgia Straight, 2 April 2026: cover photos (PressReader)', href: 'https://www.pressreader.com/canada/the-georgia-straight/20260402/page/1' },
+      ],
+    },
+    {
+      title: 'Coverage',
+      items: [
+        { label: "The Georgia Straight: What's in your fridge? Mike DiPietro from Seasons of East Van", href: 'https://www.straight.com/music/whats-in-your-fridge-mike-dipietro-from-seasons-of-east-van' },
+        { label: 'YouTube video (title to confirm)', href: 'https://www.youtube.com/watch?v=X5BjaXQt6Zs' },
+        { label: 'YouTube video (title to confirm)', href: 'https://www.youtube.com/watch?v=bHPC_9ERsLk' },
+      ],
+    },
   ],
 };
 

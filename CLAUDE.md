@@ -19,11 +19,18 @@ taste documents or visual language. The look comes only from this project's desi
 - `design/` is never shipped. `design/references/` is inspiration only.
 - Site images: `src/assets/images/programs/` (screenshots) and `src/assets/images/illustration/` (JPEGs). Use `astro:assets`.
 - **All outside links, panel copy and settings live only in `src/config/site.ts`** (links, `panels`, `memoryCenter`,
-  `soevSeasons`, `designPaths`, `writingSections`, `postsPerSection`, `writingFarewell`). Never hard-code them.
+  `soevSeasons`, `soevLinks`, `soevCollaborations`, `designPaths`, `writingSections`, `postsPerSection`, `writingFarewell`). Never hard-code them.
 - Homepage plaque: `src/components/plaque/` (Plaque, MemoryCenter, Panel, previews/: the Design & Art panel sketches each website with `SiteSketch`, drawings keyed by project `id`; the Art column shows plain squared stacks, each top sheet a frame holding one small black shape), styles in `src/styles/plaque.css`,
   wall and plate values (pale wall, white acrylic plate filling the screen, soft light) in `tokens.css`,
   behaviour in `src/scripts/plaque.ts` (open on hover/focus/tap, click-grow door, SOEV slide-into-place, bfcache reset).
   Other walls, plates, mounts and lights to compare at `/lab/plaque-wall`.
+- SOEV rectangles (homepage): each of the four season rectangles is a link with its destination centred on it in the
+  tag's condensed bold caps, in ink (`soevLinks`, left to right: Main Website, About, Collaborations, Instagram). No hover
+  effect. Each has a `door`: 'site' slides all four onto the SOEV homepage sketch; 'about' does the same, then lights the
+  sketch's About corner; 'fill' grows the rectangle to fill the screen in its colour (Collaborations then settles into
+  its page's green bar). A blank `href` shows the rectangle but clicking it does nothing. Clicks in the gaps go to the main site.
+- Collaborations page: `/collaborations` (`src/pages/collaborations.astro`), green `SectionBar`, one ruled list per group
+  in `soevCollaborations` (commissions, coverage); links open in a new tab.
 - Writing reveal (homepage): the first time a visitor opens Writing in a visit (sessionStorage), each section starts under
   a picture that is destroyed to show it (GENES ring spins and flings its squiggles off; INS(oev)IDE Shy1 wobbles and pops
   into jelly chunks; DiPartures drawing in a frame, his head opens like a box and symbols come out). Contents fade in once

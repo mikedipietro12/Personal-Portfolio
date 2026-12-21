@@ -1,0 +1,81 @@
+---
+// MIKECLDI: COLLABORATIONS. Reached from the green SOEV rectangle on the homepage, which grows into this page's bar.
+// A plain line, then one ruled list per group (commissions, coverage). Everything shown here comes from
+// `soevCollaborations` in src/config/site.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionBar from '../components/SectionBar.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import { soevCollaborations } from '../config/site';
+
+const { label, plainLine, groups } = soevCollaborations;
+---
+<BaseLayout title={label} description={plainLine}>
+  <SectionBar label={label} bar="green" />
+  <div class="section-body">
+    <div class="collabs">
+      <p class="plain-line collabs-intro">{plainLine}</p>
+      {groups.map((g, i) => (
+        <section class="collab-group" aria-labelledby={`group-${i}`}>
+          <h2 class="caps-title collab-title" id={`group-${i}`}>{g.title}</h2>
+          <ul class="collab-list">
+            {g.items.map((item) => (
+              <li>
+                <ExternalLink href={item.href} class="collab-link">
+                  <span class="collab-label">{item.label}</span><span class="collab-go" aria-hidden="true">→</span>
+                </ExternalLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .collabs {
+    width: min(100%, 72rem);
+    margin-inline: auto;
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    padding-block: clamp(1rem, 3vw, 3rem) clamp(4rem, 8vw, 8rem);
+  }
+  .collabs-intro { max-width: 36rem; font-size: var(--text-base); line-height: 1.5; }
+  /* Wide screens: the groups side by side, each hung from the same ink rule */
+  @media (min-width: 56rem) {
+    .collabs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(2rem, 5vw, 5rem); }
+    .collabs-intro { grid-column: 1 / -1; }
+  }
+
+  /* Museum placard, as on the Design and Contact pages: ink rule on top, name in wide caps */
+  .collab-group {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--keyline) solid var(--color-ink);
+  }
+  .collab-title { font-size: clamp(1.125rem, 1.6vw, 1.375rem); }
+  .collab-list { list-style: none; margin: 0; padding: 0; }
+  .collab-list li + li { border-top: 1px solid var(--color-ink-muted); }
+  /* The links are drawn by ExternalLink, so their rules reach across with :global (the list itself stays scoped) */
+  .collab-list :global(.collab-link) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    text-decoration: none;
+    font-size: var(--text-base);
+    line-height: 1.4;
+  }
+  .collab-list :global(.collab-label) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 200ms ease;
+  }
+  .collab-list :global(.collab-link:hover .collab-label) { text-decoration-color: currentColor; }
+  .collab-list :global(.collab-go) { flex: none; color: var(--color-ink-muted); }
+</style>

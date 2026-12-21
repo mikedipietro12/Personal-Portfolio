@@ -33,7 +33,7 @@
   --plate-edge: inset 0 0 0 1px rgb(255 255 255 / 0.95), 1px 1px 0 #e6e6e4, 2px 2px 0 #dededc, 3px 3px 0 #d6d6d4, 4px 4px 0 #cfcfcd, 5px 5px 0 #c8c8c6;
   --plate-shadow: 0 1px 3px rgb(0 0 0 / 0.14), 0 16px 28px -14px rgb(0 0 0 / 0.3);
 
-  /* SOEV colours: only inside the SOEV preview and its door */
+  /* SOEV colours: only inside the SOEV preview, its doors and the Collaborations bar */
   --soev-blue: #8edcee;
   --soev-red: #fd696c;
   --soev-green: #b2fdb5;
@@ -80,6 +80,8 @@
   --dur-grow: 500ms;
   --dur-grow-bars: 450ms;  /* Design & Art columns growing down */
   --dur-slide: 750ms;      /* SOEV rectangles sliding into the homepage sketch */
+  --dur-light-up: 300ms;   /* SOEV About: the sketch's About corner lighting up after the slide */
+  --hold-light-up: 450ms;  /* ...and staying lit a moment before the About page loads */
   --hold-door-message: 1600ms; /* time to read the Writing farewell before Substack loads */
   --dur-lift: 500ms;       /* Art table: a piece lifting off the table for a closer look */
   --stagger-drawer: 55ms;  /* Art table: gap between pieces sliding out of a stack */
@@ -97,6 +99,7 @@
     --dur-grow: 150ms;
     --dur-grow-bars: 0ms;
     --dur-slide: 150ms;
+    --dur-light-up: 150ms;
     --dur-lift: 150ms;
     --stagger-drawer: 0ms;
     --dur-peek: 0ms;
