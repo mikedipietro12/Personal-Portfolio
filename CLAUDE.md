@@ -32,6 +32,9 @@ taste documents or visual language. The look comes only from this project's desi
   `src/scripts/writing-reveal.ts`, animations in `src/scripts/writing-reveal-fx.ts` (picks + shared helpers only; the
   unpicked options live in `src/lab/writing-reveal-options.ts` so they stay out of the bundle). Pace: `--pace-writing-reveal`.
   Keyboard focus in the panel ends it at once; reduced motion crossfades. Compare options at `/lab/writing-reveal`.
+- Writing posts come from Substack's RSS at build time (`src/lib/substack.ts`). Substack blocks GitHub Actions, so each
+  successful local build saves the posts to `src/data/substack/<section>.json` (committed), and the live build falls
+  back to those. To get new posts onto the live site, run `npm run build` locally and commit the updated JSON.
 - Design & Art pages: `/design` and `/art`, both built by `src/components/SectionPage.astro` under a static
   `SectionBar` (tag colour, "MIKECLDI: DESIGN" / "MIKECLDI: ART"; MIKECLDI links home). Their contents are round 2.
 - Art page: a table of stacks (`src/components/art/ArtTable.astro`, `src/scripts/art-table.ts`, `src/styles/art-table.css`),

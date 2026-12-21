@@ -7,6 +7,8 @@
  * - Click (unmodified) on an open panel: the panel grows to fill the screen, then navigates in the same tab.
  *   SOEV instead: its four season rectangles slide into place on a sketch of the SOEV homepage.
  *   Cmd/Ctrl/Shift/Alt/middle clicks are left alone (new tab, no animation). No JS = plain links.
+ * - Contact: a small plate hangs under the plaque while the red slab is hovered or focused (CSS). On a wide touch
+ *   screen a tap on the slab shows it (data-contact) and a tap elsewhere hides it. Clicking it grows into /contact.
  */
 
 const plaque = document.querySelector<HTMLElement>('[data-plaque]');
@@ -27,10 +29,13 @@ function initPlaque(plaque: HTMLElement) {
   const isStacked = () => getComputedStyle(plaque).flexDirection === 'column';
   const touchLike = () => coarse.matches || isStacked();
   const linkOf = (panel: HTMLElement | null) => panel?.querySelector<HTMLAnchorElement>('.panel-link') ?? null;
+  const center = plaque.querySelector<HTMLElement>('.memory-center');
+  const hideContact = () => center?.removeAttribute('data-contact');
 
   function open(panel: HTMLElement) {
     window.clearTimeout(closeTimer);
     if (current === panel) return;
+    hideContact();
     if (current) {
       delete current.dataset.open;
       linkOf(current)?.setAttribute('aria-expanded', 'false');
@@ -130,6 +135,25 @@ function initPlaque(plaque: HTMLElement) {
     }
   });
 
+  // ---------- contact ----------
+  // Wide touch screens have no hover: a tap on the slab shows the plate under it, another tap (or one elsewhere) hides it.
+  center?.addEventListener('click', (e) => {
+    if (!coarse.matches || isStacked() || (e.target as Element).closest('.contact')) return;
+    close();
+    center.toggleAttribute('data-contact');
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (center?.hasAttribute('data-contact') && !center.contains(e.target as Node)) hideContact();
+  });
+  for (const wrap of document.querySelectorAll<HTMLElement>('[data-door="contact"]')) {
+    const link = wrap.querySelector<HTMLAnchorElement>('.contact-plate');
+    link?.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      growThrough(wrap, link.href, link);
+    });
+  }
+
   // ---------- click ----------
   function onClick(e: MouseEvent, panel: HTMLElement) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -182,7 +206,7 @@ function initPlaque(plaque: HTMLElement) {
     const box = ownArt ? link! : (panel.querySelector<HTMLElement>('.box') ?? panel);
     const r = box.getBoundingClientRect();
     const door = document.createElement('div');
-    door.className = `door door--${panel.dataset.panel}`;
+    door.className = `door door--${panel.dataset.panel ?? panel.dataset.door}`;
     door.setAttribute('aria-hidden', 'true');
 
     const art = ownArt ?? panel.querySelector<HTMLTemplateElement>('template[data-door-art]');
@@ -277,5 +301,6 @@ function initPlaque(plaque: HTMLElement) {
     panels.forEach((p) => delete p.dataset.going);
     going = false;
     close();
+    hideContact();
   });
 }

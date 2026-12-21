@@ -1,0 +1,218 @@
+---
+// MIKECLDI: CONTACT. Reached from the small plate that hangs under the red slab.
+// A red bar (the slab's colour), then a commissions placard (with the address and a copy button) beside a short form.
+// The form posts to `contact.formEndpoint` (Formspree): with JS it sends in place and says so; without JS it is a
+// plain form post. Everything shown here comes from `contact` in src/config/site.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionBar from '../components/SectionBar.astro';
+import { contact } from '../config/site';
+
+const { email, formEndpoint } = contact;
+// The dev server shows the form even before it is connected, so it can be seen and styled; live builds hide it
+const showForm = !!formEndpoint || import.meta.env.DEV;
+const nothingYet = !email && !formEndpoint;
+---
+<BaseLayout title={contact.label} description={contact.plainLine}>
+  <SectionBar label={contact.label} bar="red" />
+  <div class="section-body">
+    {nothingYet && !import.meta.env.DEV ? (
+      <p class="plain-line">{contact.standBy}</p>
+    ) : (
+      <div class="contact-page">
+        <section class="placard" aria-labelledby="commissions-title">
+          <h2 id="commissions-title" class="caps-title placard-title">{contact.placardTitle}</h2>
+          <p class="fine-print">{contact.finePrint}</p>
+          <p class="plain-line">{contact.commissions}</p>
+          {email && (
+            <div class="address">
+              <p class="plain-line">{showForm ? 'Or email' : 'Email'} <a class="address-link" href={`mailto:${email}`}>{email}</a></p>
+              <button type="button" class="copy" data-copy={email} hidden>Copy address</button>
+              <p class="visually-hidden" role="status" data-copy-status></p>
+            </div>
+          )}
+        </section>
+
+        {showForm && (
+          <form
+            class="contact-form"
+            action={formEndpoint || undefined}
+            method="POST"
+            aria-labelledby="form-title"
+            data-contact-form
+            data-sent={contact.sent}
+            data-failed={contact.failed}
+          >
+            <h2 id="form-title" class="caps-title placard-title">{contact.formTitle}</h2>
+            {!formEndpoint && (
+              <p class="plain-line dev-note">Dev only: this form isn't connected yet. Add a Formspree endpoint to <code>contact.formEndpoint</code> in site.ts. Live builds hide the form until then.</p>
+            )}
+            <div class="field">
+              <label for="cf-name">Name</label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="cf-email">Your email</label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="cf-message">Message</label>
+              <textarea id="cf-message" name="message" rows="7" required></textarea>
+            </div>
+            <input type="hidden" name="_subject" value={contact.formSubject} />
+            <!-- Left empty by people; bots fill it in and Formspree drops the message -->
+            <div class="trap" aria-hidden="true">
+              <label>Leave this empty <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+            </div>
+            <div class="form-foot">
+              <button type="submit" class="send" disabled={!formEndpoint}>Send</button>
+              <p class="plain-line form-status" role="status" data-form-status></p>
+            </div>
+          </form>
+        )}
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  // Copy the address (only offered where the clipboard works)
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    if (!navigator.clipboard) continue;
+    const status = button.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    let reset: number | undefined;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        button.textContent = 'Copied';
+        if (status) status.textContent = 'Address copied.';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      window.clearTimeout(reset);
+      reset = window.setTimeout(() => {
+        button.textContent = 'Copy address';
+        if (status) status.textContent = '';
+      }, 2000);
+    });
+  }
+
+  // Send in place: the page stays, the message is confirmed beside the button
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const action = form?.getAttribute('action');
+  if (form && action) {
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const send = form.querySelector<HTMLButtonElement>('.send')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      send.disabled = true;
+      send.textContent = 'Sending…';
+      status.textContent = '';
+      delete form.dataset.state;
+      try {
+        const res = await fetch(action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        form.dataset.state = 'sent';
+        status.textContent = form.dataset.sent ?? '';
+      } catch {
+        form.dataset.state = 'failed';
+        status.textContent = form.dataset.failed ?? '';
+      } finally {
+        send.disabled = false;
+        send.textContent = 'Send';
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact-page {
+    width: min(100%, 72rem);
+    margin-inline: auto;
+    display: grid;
+    gap: clamp(3rem, 6vw, 6rem);
+    padding-block: clamp(1rem, 3vw, 3rem) clamp(4rem, 8vw, 8rem);
+  }
+  /* Wide screens: the placard on the left, the form beside it, both hung from the same ink rule */
+  @media (min-width: 56rem) {
+    .contact-page { grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.5fr); align-items: start; }
+  }
+
+  /* Museum placard, as on the Design page: ink rule on top, name in wide caps, fine print, plain line */
+  .placard,
+  .contact-form {
+    display: grid;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--keyline) solid var(--color-ink);
+  }
+  .placard { max-width: 24rem; }
+  .placard-title { font-size: clamp(1.125rem, 1.6vw, 1.375rem); }
+  .placard .plain-line { font-size: var(--text-base); line-height: 1.5; }
+
+  .address { display: grid; justify-items: start; gap: var(--space-2); margin-top: var(--space-2); }
+  .address-link {
+    font-weight: var(--weight-demi);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+  .copy,
+  .send {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  /* A quiet ruled button: red keyline, doubled on hover (like the plaque's boxes) */
+  .copy {
+    font-size: var(--text-fine);
+    color: var(--color-red);
+    background: transparent;
+    border: var(--keyline) solid currentColor;
+    padding: var(--space-1) var(--space-3);
+    min-height: 2rem;
+    transition: box-shadow 200ms ease;
+  }
+  .copy:hover { box-shadow: inset 0 0 0 var(--keyline) currentColor; }
+
+  /* The form: labels above boxed fields, square corners, ink keylines */
+  .field { display: grid; gap: var(--space-1); }
+  .field label { font-weight: var(--weight-demi); font-size: var(--text-plain); }
+  input,
+  textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 1rem; /* 16px: phones don't zoom in on focus */
+    color: var(--color-ink);
+    background: var(--color-bg);
+    border: 1.5px solid var(--color-ink);
+    border-radius: var(--radius);
+    padding: 0.625rem 0.75rem;
+  }
+  textarea { resize: vertical; min-height: 10rem; line-height: 1.5; }
+  input:focus-visible,
+  textarea:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  .trap { position: absolute; left: -100vw; width: 1px; height: 1px; overflow: hidden; }
+
+  .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-top: var(--space-2); }
+  .send {
+    font-size: var(--text-plain);
+    color: var(--color-on-red);
+    background: var(--color-red);
+    border: 0;
+    padding: 0.75rem 2rem;
+    min-height: 2.75rem;
+    transition: background-color 200ms ease;
+  }
+  .send:hover:not(:disabled) { background: var(--color-ink); }
+  .send:disabled { opacity: 0.55; cursor: not-allowed; }
+  .form-status { flex: 1 1 14rem; }
+  .contact-form[data-state='failed'] .form-status { color: var(--color-red); font-weight: var(--weight-demi); }
+
+  .dev-note { padding: var(--space-2) var(--space-3); border: 1px dashed var(--color-ink-muted); color: var(--color-ink-muted); }
+  .dev-note code { font-size: 0.875em; }
+</style>

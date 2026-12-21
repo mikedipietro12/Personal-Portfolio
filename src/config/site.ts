@@ -395,6 +395,38 @@ export const soevCollaborations = {
   ],
 };
 
+/**
+ * Contact: the small plate that hangs under the plaque while the red slab is hovered (always shown under the phone
+ * stack), and the /contact page it leads to (red bar, a commissions placard, the address and a form).
+ * Copy marked DRAFT is a placeholder until Mike approves it.
+ */
+export const contact = {
+  /** On the hanging plate and in the page's bar: MIKECLDI: CONTACT */
+  label: 'Contact',
+  href: '/contact',
+  /** The address shown on the page, e.g. 'name@example.com'. Leave blank to hide it. */
+  email: '',
+  /**
+   * Where the form sends. Make a free form at formspree.io (it emails each message to you) and paste its endpoint,
+   * e.g. 'https://formspree.io/f/abcdwxyz'. Leave blank to hide the form (the dev server still shows it, with a note).
+   */
+  formEndpoint: '',
+  /** Subject line of the email each form message arrives as. */
+  formSubject: 'New message from mikecldi.ca',
+  /** Read by screen readers after "Contact" on the homepage plate; also the page's link preview. DRAFT */
+  plainLine: 'Get in touch about commissions, collaborations, or anything else.',
+  /** The placard beside the form. DRAFT */
+  placardTitle: 'Commissions',
+  finePrint: 'Correspondence accepted at all hours. Replies dispatched in the order received.',
+  commissions:
+    'I take on illustration commissions, websites and teaching tools, and collaborations through Seasons of East Van. Tell me what you have in mind, when you need it, and roughly what your budget is.',
+  formTitle: 'Send a message',
+  sent: "Message received. I'll reply by email.",
+  failed: "That didn't send. Please try again, or email me instead.",
+  /** Shown when neither an address nor a form is set yet. */
+  standBy: 'Contact details arriving. Please stand by.',
+};
+
 /** Relative width of the Memory Center slab when every panel is closed. */
 export const memoryCenterRest = 5.4;
 

@@ -2,6 +2,7 @@
 import '../../styles/plaque.css';
 import Panel from './Panel.astro';
 import MemoryCenter from './MemoryCenter.astro';
+import ContactPlate from './ContactPlate.astro';
 import { panels } from '../../config/site';
 ---
 <div class="plaque-stage">
@@ -10,6 +11,8 @@ import { panels } from '../../config/site';
     <MemoryCenter />
     {panels.map((panel, i) => <Panel panel={panel} order={i < 2 ? i + 1 : i + 2} />)}
   </div>
+  <!-- Phones: the Contact plate sits under the stack all the time (no hover to reveal it) -->
+  <ContactPlate where="stack" />
 </div>
 
 <script>

@@ -1,5 +1,6 @@
 ---
 import { memoryCenter, memoryCenterRest } from '../../config/site';
+import ContactPlate from './ContactPlate.astro';
 // Each line is spread letter by letter to the same width, so the three lines form a square (like L O G I C on the plaque).
 const lines = memoryCenter.lines.map((line) => Array.from(line.toUpperCase()));
 ---
@@ -20,4 +21,6 @@ const lines = memoryCenter.lines.map((line) => Array.from(line.toUpperCase()));
     </div>
     <span class="visually-hidden" id="mc-desc">{memoryCenter.plainLine}</span>
   </div>
+  <!-- Hangs under the plaque while the slab is hovered or focused (wide screens) -->
+  <ContactPlate where="hang" />
 </section>

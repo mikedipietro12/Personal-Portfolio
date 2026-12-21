@@ -1,11 +1,11 @@
 ---
-// The bar that tops the Design and Art pages: tag colour, "MIKECLDI: DESIGN" in Futura PT Light capitals.
+// The bar that tops the Design, Art and Contact pages: tag colour (red for Contact, after the slab), "MIKECLDI: DESIGN" in Futura PT Light capitals.
 // MIKECLDI links back to the Memory Center. Also drawn inside the click-through door, so the page lands where the door ends.
 import { url } from '../config/site';
 
 interface Props {
   label: string;
-  bar: 'blue' | 'black';
+  bar: 'blue' | 'black' | 'red';
   /** In the door the bar is a picture of the page, not a live heading. */
   decorative?: boolean;
 }
@@ -36,6 +36,8 @@ const { label, bar, decorative = false } = Astro.props;
   /* Each bar keeps its half's side of the tag: DESIGN sits right (towards the join), ART sits left */
   .section-bar--blue { --bar-bg: var(--color-tag-blue); --bar-ink: #ffffff; justify-content: flex-end; }
   .section-bar--black { --bar-bg: var(--color-tag-black); --bar-ink: #e8e8e8; justify-content: flex-start; }
+  /* Contact hangs from the red slab, the plaque's centre: its bar is the slab's red, words centred */
+  .section-bar--red { --bar-bg: var(--color-red); --bar-ink: var(--color-on-red); justify-content: center; text-align: center; }
   /* Capitals in Futura PT Light, the thinnest in the kit (the small tag on the plaque keeps its condensed outline) */
   .section-bar-text {
     font-family: var(--font-body);

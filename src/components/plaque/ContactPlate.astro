@@ -1,0 +1,23 @@
+---
+// The small Contact plate. Two copies, never both shown (the hidden one is display: none, so screen readers meet one):
+// 'hang' lives in the Memory Center and drops down under the plaque while the red slab is hovered or focused (or
+// tapped, on a wide touch screen); 'stack' sits under the phone stack all the time. Clicking grows it into the
+// /contact page, its red bar already at the top. Copy in `contact` (src/config/site.ts); styles in plaque.css.
+import { contact, url } from '../../config/site';
+import SectionBar from '../SectionBar.astro';
+
+interface Props {
+  where: 'hang' | 'stack';
+}
+const { where } = Astro.props;
+const descId = `contact-desc-${where}`;
+---
+<div class={`contact contact--${where}`} data-door="contact">
+  <a class="contact-plate" href={url(contact.href)} aria-describedby={descId}>
+    <span class="contact-box">
+      <span class="caps-title contact-title">{contact.label}</span>
+    </span>
+  </a>
+  <span class="visually-hidden" id={descId}>{contact.plainLine}</span>
+  <template data-door-art><SectionBar label={contact.label} bar="red" decorative /></template>
+</div>
