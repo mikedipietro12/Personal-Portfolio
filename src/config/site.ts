@@ -16,7 +16,7 @@ export const site = {
  * Blank = no tags. It only loads on the live domain below, so local dev and previews never count as visits.
  */
 export const analytics = {
-  googleTagId: 'GTM-N3XM2XR8',
+  googleTagId: 'G-GP9F4SR3ZM',
   liveHost: 'mikecldi.ca',
 };
 
