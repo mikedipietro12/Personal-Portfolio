@@ -19,7 +19,7 @@ taste documents or visual language. The look comes only from this project's desi
 - `design/` is never shipped. `design/references/` is inspiration only.
 - Site images: `src/assets/images/programs/` (screenshots) and `src/assets/images/illustration/` (JPEGs). Use `astro:assets`.
 - **All outside links, panel copy and settings live only in `src/config/site.ts`** (links, `panels`, `memoryCenter`,
-  `soevSeasons`, `soevLinks`, `soevCollaborations`, `designPaths`, `writingSections`, `postsPerSection`, `writingFarewell`). Never hard-code them.
+  `soevSeasons`, `soevLinks`, `soevCollaborations`, `designPaths`, `writingSections`, `postsPerSection`, `writingFarewell`, `analytics`). Never hard-code them.
 - Homepage plaque: `src/components/plaque/` (Plaque, MemoryCenter, Panel, previews/: the Design & Art panel sketches each website with `SiteSketch`, drawings keyed by project `id`; the Art column shows plain squared stacks, each top sheet a frame holding one small black shape), styles in `src/styles/plaque.css`,
   wall and plate values (pale wall, white acrylic plate filling the screen, soft light) in `tokens.css`,
   behaviour in `src/scripts/plaque.ts` (open on hover/focus/tap, click-grow door, SOEV slide-into-place, bfcache reset).
@@ -60,6 +60,10 @@ taste documents or visual language. The look comes only from this project's desi
   Original art files live in `design/art-source/` (never served, and git-ignored, so local only; a subfolder = one
   project with several pieces).
   Export web-sized JPEGs from there into `src/assets/images/illustration/`; don't point `astro:assets` at the originals.
+- SEO and analytics: `BaseLayout.astro` holds the head tags (description, canonical, Open Graph, homepage JSON-LD) and
+  the Google tag, which loads only when `analytics.googleTagId` is set (GTM- = Tag Manager, G- = GA4) and only on `analytics.liveHost`.
+  `@astrojs/sitemap` writes `sitemap-index.xml` at build; `public/robots.txt` points to it. Each page passes its own
+  `title` and `description` to `BaseLayout`.
 - Restyling happens in `src/styles/tokens.css`. Components only use the token variables.
 - Taste tests live in `src/lab/` and are served by `src/pages/lab/[test].astro` under `npm run dev` only (e.g.
   `/lab/art-table`); production builds make no `/lab` pages. Their placeholder data stays in the lab file.

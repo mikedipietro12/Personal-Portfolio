@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { site, fonts, url } from '../config/site';
+import { site, fonts, url, links, analytics } from '../config/site';
 
 interface Props {
   title?: string;
@@ -11,6 +11,35 @@ const pageTitle = title ? `${title} | ${site.title}` : site.title;
 // Absolute URLs for link previews. They need the real domain: set `site` in astro.config.mjs.
 const pageUrl = new URL(Astro.url.pathname, Astro.site);
 const shareImage = new URL(url('/og-image.png'), Astro.site);
+const homeUrl = new URL(url('/'), Astro.site).href;
+const isHome = pageUrl.href === homeUrl;
+
+// Structured data for search engines: the site, and who it belongs to. Only on the homepage, where Google looks for it.
+const structuredData = isHome && {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${homeUrl}#website`,
+      name: site.title,
+      alternateName: site.name,
+      url: homeUrl,
+      description: site.description,
+      inLanguage: 'en-CA',
+      publisher: { '@id': `${homeUrl}#person` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${homeUrl}#person`,
+      name: site.name,
+      url: homeUrl,
+      image: shareImage.href,
+      sameAs: [links.substack, links.seasonsOfEastVan].filter(Boolean),
+    },
+  ],
+};
+
+const tagId = analytics.googleTagId.trim();
 ---
 <!doctype html>
 <html lang="en">
@@ -23,6 +52,7 @@ const shareImage = new URL(url('/og-image.png'), Astro.site);
     <link rel="canonical" href={pageUrl} />
     <!-- Link preview card (Messages, Instagram, Slack, email…) -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_CA" />
     <meta property="og:site_name" content={site.title} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -40,6 +70,29 @@ const shareImage = new URL(url('/og-image.png'), Astro.site);
       </>
     )}
     <title>{pageTitle}</title>
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+    {structuredData && <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
+    <!-- Google tag (set in site.ts): Tag Manager for GTM- IDs, GA4 for G- IDs. Live domain only, never in dev or previews -->
+    {tagId && (
+      <script is:inline define:vars={{ tagId, liveHost: analytics.liveHost }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        const host = location.hostname;
+        if (host === liveHost || host.endsWith('.' + liveHost)) {
+          const isGtm = tagId.startsWith('GTM-');
+          if (isGtm) {
+            window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+          } else {
+            gtag('js', new Date());
+            gtag('config', tagId);
+          }
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/' + (isGtm ? 'gtm.js' : 'gtag/js') + '?id=' + encodeURIComponent(tagId);
+          document.head.appendChild(s);
+        }
+      </script>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

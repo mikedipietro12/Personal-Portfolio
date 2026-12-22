@@ -10,6 +10,16 @@ export const site = {
   description: 'Multi-interest storage of: seasons, art, and writing. Handle with curiosity.',
 };
 
+/**
+ * Google tag. Either a Tag Manager container ID ('GTM-XXXXXXX': GA4 and any other tags are set up inside Tag Manager)
+ * or a GA4 Measurement ID ('G-XXXXXXXXXX': loads Google Analytics directly).
+ * Blank = no tags. It only loads on the live domain below, so local dev and previews never count as visits.
+ */
+export const analytics = {
+  googleTagId: 'GTM-N3XM2XR8',
+  liveHost: 'mikecldi.ca',
+};
+
 export const links = {
   seasonsOfEastVan: 'https://seasonsofeastvan.com',
   soevAbout: 'https://seasonsofeastvan.com/About',
