@@ -12,6 +12,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
   '../../assets/images/illustration/*.{png,jpg,jpeg,webp}',
   { eager: true },
 );
+const videos = import.meta.glob<string>('../../assets/video/*.mp4', { eager: true, query: '?url', import: 'default' });
 const WIDTHS = [400, 800, 1200, 1800, 2400];
 
 const works = await Promise.all(
@@ -21,9 +22,11 @@ const works = await Promise.all(
       work.pieces.map(async (piece) => {
         const src = files[`../../assets/images/illustration/${piece.image}`]?.default;
         if (!src) throw new Error(`Art page: no image "${piece.image}" in src/assets/images/illustration/`);
+        const video = piece.video && videos[`../../assets/video/${piece.video}`];
+        if (piece.video && !video) throw new Error(`Art page: no video "${piece.video}" in src/assets/video/`);
         const widths = WIDTHS.filter((w) => w < src.width).concat(src.width);
         const image = await getImage({ src, widths, format: 'webp' });
-        return { ...piece, width: src.width, height: src.height, src: image.src, srcset: image.srcSet.attribute };
+        return { ...piece, video, width: src.width, height: src.height, src: image.src, srcset: image.srcSet.attribute };
       }),
     ),
   })),
@@ -56,6 +59,7 @@ function linkUp(writeup: string, links: { text: string; href: string }[] = []): 
           data-note={piece.note}
           data-w={piece.width}
           data-h={piece.height}
+          data-has-video={piece.video ? '' : undefined}
         >
           <img
             src={piece.src}
@@ -67,7 +71,22 @@ function linkUp(writeup: string, links: { text: string; href: string }[] = []): 
             loading={i === 0 ? 'eager' : 'lazy'}
             decoding="async"
           />
+          {piece.video && <span class="art-play" aria-hidden="true"></span>}
         </button>
+      ))}
+      {work.pieces.map((piece, i) => piece.video && (
+        <video
+          class="art-video"
+          data-index={i}
+          src={piece.video}
+          poster={piece.src}
+          width={piece.width}
+          height={piece.height}
+          aria-label={`${work.title}: ${piece.caption}`}
+          controls
+          playsinline
+          preload="none"
+        ></video>
       ))}
       <section class="art-placard" aria-labelledby={`art-${work.id}`}>
         <h2 id={`art-${work.id}`} class="caps-title art-placard-title">{work.title}</h2>

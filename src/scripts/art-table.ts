@@ -17,6 +17,8 @@ interface Stack {
   kind: string;
   cards: HTMLButtonElement[];
   images: HTMLImageElement[];
+  /** The player for each piece that is a video (null for pictures). It covers the piece while it is picked up. */
+  videos: (HTMLVideoElement | null)[];
   sizes: Size[];
   captions: string[];
   /** Each piece's short description ('' when it has none), shown under the caption when it is picked up. */
@@ -63,6 +65,7 @@ function setUp(table: HTMLElement) {
       kind: el.dataset.kind!,
       cards,
       images: cards.map((card) => card.querySelector('img')!),
+      videos: cards.map((_, i) => el.querySelector<HTMLVideoElement>(`.art-video[data-index="${i}"]`)),
       sizes,
       captions: cards.map((card) => card.dataset.caption ?? ''),
       notes: cards.map((card) => card.dataset.note ?? ''),
@@ -435,8 +438,37 @@ function setUp(table: HTMLElement) {
       caption.style.transitionDelay = '0ms';
     }
     caption.dataset.on = String(lifting);
+    syncVideos(W, instant);
     table.dataset.state = open ? (lifting ? 'lifted' : 'open') : 'rest';
     syncInteractivity();
+  }
+
+  /** A lifted video plays, with sound, over its still; anything else goes back to its start. */
+  function syncVideos(W: number, instant: boolean) {
+    for (const st of stacks) {
+      st.videos.forEach((video, i) => {
+        if (!video) return;
+        const on = st === state.open && state.lifted === i;
+        if (on) {
+          const t = liftTarget(st, i, W);
+          const w = st.sizes[i].w * t.s, h = st.sizes[i].h * t.s;
+          Object.assign(video.style, { left: `${t.cx - w / 2}px`, top: `${t.cy - h / 2}px`, width: `${w}px`, height: `${h}px` });
+          video.style.transitionDelay = instant ? '0ms' : `${token('--dur-lift')}ms`;
+        } else {
+          video.style.transitionDelay = '0ms';
+        }
+        if (on === (video.dataset.on === 'true')) return;
+        video.dataset.on = String(on);
+        // If the browser won't start it by itself, its controls are there
+        if (on) video.play().catch(() => {});
+        else rewind(video);
+      });
+    }
+  }
+  /** Stop, and show the still again. */
+  function rewind(video: HTMLVideoElement) {
+    video.pause();
+    video.load();
   }
 
   function syncInteractivity() {
@@ -450,7 +482,7 @@ function setUp(table: HTMLElement) {
           ? `${st.title}: ${st.kind ? `${st.kind.toLowerCase()}, ` : ''}${count(st.cards.length)}. Spread it out.`
           : state.lifted === i
             ? `Put down: ${st.captions[i]}`
-            : `${st.captions[i]}: ${alt}. Look closer.`);
+            : `${st.captions[i]}: ${alt} ${st.videos[i] ? 'Play it.' : 'Look closer.'}`);
         if (state.lifted === i && isOpen && st.notes[i]) card.setAttribute('aria-describedby', 'art-caption-note');
         else card.removeAttribute('aria-describedby');
       });
@@ -578,6 +610,10 @@ function setUp(table: HTMLElement) {
   caption.querySelectorAll<HTMLButtonElement>('[data-art-step]').forEach((button) =>
     button.addEventListener('click', () => step(Number(button.dataset.artStep))));
 
+  stacks.forEach((st) => st.videos.forEach((video) => video?.addEventListener('ended', () => {
+    if (!document.fullscreenElement) rewind(video);
+  })));
+
   // Peek: at rest, a stack under the pointer (or keyboard focus) loosens a little
   table.addEventListener('pointerover', (event) => {
     const card = (event.target as Element).closest<HTMLButtonElement>('.art-card');
@@ -603,6 +639,8 @@ function setUp(table: HTMLElement) {
     if (event.key === 'Escape') {
       if (state.lifted !== null) putDown();
       else if (state.open) closeStack();
+    } else if (event.target instanceof HTMLVideoElement) {
+      return; // the player's own keys: arrows skip through the video
     } else if (state.lifted !== null && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
       event.preventDefault();
       step(event.key === 'ArrowRight' ? 1 : -1);

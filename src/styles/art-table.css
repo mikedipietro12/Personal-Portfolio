@@ -12,6 +12,8 @@
 .art-table:not([data-ready]) .art-stack { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 .art-table:not([data-ready]) .art-card { padding: 0; border: 0; background: none; cursor: default; }
 .art-table:not([data-ready]) .art-card img { height: clamp(10rem, 24vw, 18rem); width: auto; }
+.art-table:not([data-ready]) .art-card[data-has-video] { display: none; } /* the player stands in for its still */
+.art-table:not([data-ready]) .art-video { height: clamp(10rem, 24vw, 18rem); width: auto; }
 .art-table:not([data-ready]) .art-placard { flex: 1 1 18rem; max-width: 22rem; }
 .art-table:not([data-ready]) :is(.art-label, .art-veil, .art-caption, .art-back) { display: none; }
 
@@ -45,6 +47,31 @@
 /* In the drawer, hovering a piece draws the 2px ink keyline */
 .art-table[data-state='open'] .art-card:not([inert]):hover {
   box-shadow: 0 0 0 calc(var(--keyline) / var(--s, 1)) var(--color-ink);
+}
+
+/* A video's still carries a play mark; picked up, the player covers it */
+.art-play {
+  position: absolute;
+  left: 50%;
+  top: 74%;
+  width: 11%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: #fff;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+  pointer-events: none;
+}
+.art-table[data-ready] .art-video {
+  position: absolute;
+  z-index: 505;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+}
+.art-table[data-ready] .art-video[data-on='true'] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-reveal) linear, visibility 0s;
 }
 
 /* The write-up: a museum placard, like the Design page's */

@@ -60,6 +60,8 @@ taste documents or visual language. The look comes only from this project's desi
   Original art files live in `design/art-source/` (never served, and git-ignored, so local only; a subfolder = one
   project with several pieces).
   Export web-sized JPEGs from there into `src/assets/images/illustration/`; don't point `astro:assets` at the originals.
+- Art page videos: web-sized .mp4 in `src/assets/video/`, named by a piece's `video` in `artWorks` (its `image` is the still).
+  Picking the piece up plays it with sound; putting it down stops it.
 - SEO and analytics: `BaseLayout.astro` holds the head tags (description, canonical, Open Graph, homepage JSON-LD) and
   the Google tag, which loads only when `analytics.googleTagId` is set (GTM- = Tag Manager, G- = GA4) and only on `analytics.liveHost`.
   `@astrojs/sitemap` writes `sitemap-index.xml` at build; `public/robots.txt` points to it. Each page passes its own

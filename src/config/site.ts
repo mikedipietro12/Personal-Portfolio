@@ -269,6 +269,8 @@ export const designWorks = [
  *   Each `image` is a file name in src/assets/images/illustration/ (drop the JPEG there and name it here).
  *   `caption` is short ("Sketch", "Flats", "Final"); `alt` says what the picture shows, for screen readers.
  *   `note` (optional): a sentence or two about that piece, shown under its caption when it's picked up.
+ *   `video` (optional): a file name in src/assets/video/ (a web-sized .mp4, ideally under 10 MB). Picking the piece up
+ *   plays it with sound; `image` is then its still, in the same proportions.
  * - `writeup`: a few plain sentences about the work. It rides along at the end of the drawer as a placard.
  * - `writeupLinks` (optional): words in the write-up to turn into links. Each `text` must appear in the write-up
  *   exactly as written; its first match becomes a link to `href` (put the address in `links` above).
@@ -282,7 +284,7 @@ export type ArtWork = {
   with?: string;
   writeup: string;
   writeupLinks?: { text: string; href: string }[];
-  pieces: { image: string; caption: string; alt: string; note?: string }[];
+  pieces: { image: string; caption: string; alt: string; note?: string; video?: string }[];
 };
 /*
  * Write-ups, kinds, years and piece notes: in Mike's words, edited for grammar only (2026-12-17).
@@ -337,6 +339,15 @@ export const artWorks: ArtWork[] = [
       { image: 'painting-2733.jpg', caption: 'Summer run club', note: 'Some watercolour practice from summer 2026: our summer run club.', alt: 'A watercolour sketchbook page of six friends posing by the water, a child in a stroller in front of them.' },
       { image: 'painting-7690.jpg', caption: 'Hoods', note: 'Part of a small run of zines I made in the spring of 2025. The ROSSO zine was a collection of photos of everyone in the neighbourhood wearing or having pops of red in their outfits. The zines came with a small 3×4 hood watercolour to commemorate this season of red.', alt: 'A scatter of small watercolour cards, each a close-up of a car headlight or tail light in pinks and oranges.' },
       { image: 'painting-3003.jpg', caption: 'With Luna', note: 'A fun collaborative art piece with my daughter. I have been exploring how we can continue to work together to make art that we both enjoy the process of.', alt: 'A collage of a pink Beetle on a road with paper trees, pom-pom flowers and star stickers, signed Mike and Luna.' },
+    ],
+  },
+  {
+    id: 'vintage-sponsor',
+    title: 'You are not following VINTAGESPONSOR',
+    year: 'Spring 2026',
+    writeup: 'A quick collaborative video inspired by an old ’90s commercial, to launch VintageSponsor’s (forced) new Instagram handle.',
+    pieces: [
+      { image: 'vintage-sponsor.jpg', video: 'vintage-sponsor.mp4', caption: 'Video', alt: 'White capitals on a black screen: You’re not following @VintageSponsor. The lines that follow say the account was deleted after 11 years and 62,000 followers, then ask you to follow @vintagesponsordotcom.' },
     ],
   },
   {
