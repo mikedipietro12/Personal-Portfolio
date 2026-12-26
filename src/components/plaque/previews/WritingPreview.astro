@@ -21,6 +21,12 @@ const sections = await Promise.all(
 // Pinned to Vancouver so dates match locally and on the build server (UTC)
 const shyWeb = await getImage({ src: shy, width: 640, format: 'webp' });
 const shyRatio = shy.width / shy.height;
+/** Post titles without the series' own name and number ("GENEs #22 - Branden Wren" → "Branden Wren"): the column already
+    says it, and the title gets the room. The full title stays in the link's title attribute. */
+function shortTitle(title: string, series: string) {
+  const name = series.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return title.replace(new RegExp(`^${name}\\s*#\\s*\\d+\\s*[-–—:]\\s*`, 'i'), '') || title;
+}
 const fmt = new Intl.DateTimeFormat('en-CA', { month: 'short', year: 'numeric', timeZone: 'America/Vancouver' }); // "Sep 2026": short, so titles get the room
 ---
 {base ? (
@@ -34,7 +40,7 @@ const fmt = new Intl.DateTimeFormat('en-CA', { month: 'short', year: 'numeric', 
             {s.posts.map((post) => (
               <li>
                 <a class="section-post" href={post.link} title={post.title}>
-                  <span class="post-title">{post.title}</span>
+                  <span class="post-title">{shortTitle(post.title, s.label)}</span>
                   {post.date && <time class="fine-print post-date" datetime={post.date.toISOString()}>{fmt.format(post.date)}</time>}
                 </a>
               </li>

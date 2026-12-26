@@ -461,7 +461,7 @@ export const contact = {
   plainLine: 'Get in touch about commissions, collaborations, or anything else.',
   /** The placard beside the form. DRAFT */
   placardTitle: 'Commissions',
-  commissions: 'Questions? Ideas? Potential collaborations? Feel free to reach out with the form below.',
+  commissions: 'Commission, collaboration or question? Send a message.',
   formTitle: 'Send a message',
   sent: "Message received. I'll reply by email.",
   failed: "That didn't send. Please try again, or email me instead.",

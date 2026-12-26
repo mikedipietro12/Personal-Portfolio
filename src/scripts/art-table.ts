@@ -115,9 +115,12 @@ function setUp(table: HTMLElement) {
     const n = stacks.length;
     const wide = W >= WIDE;
     const P = pad(W);
-    const S = wide ? clamp(W * 0.15, 130, 260) : clamp(W * 0.3, 90, 150);
     const avail = W - 2 * P;
-    const minGap = wide ? clamp(S * 0.32, 48, 84) : 20;
+    // Phones: two stacks to every row, so a stack (its sheets and margins, 40px at most) and its label keep to half
+    const half = (avail - 16) / 2;
+    const S = wide ? clamp(W * 0.15, 130, 260) : clamp(Math.min(W * 0.3, (half - 40) / 1.2), 70, 150);
+    const minGap = wide ? clamp(S * 0.32, 48, 84) : 16;
+    stacks.forEach((st) => { st.label.style.maxWidth = wide ? '' : `${Math.floor(half - 12)}px`; });
 
     // Each stack's own footprint around its centre: the top sheet, the sheets offset under it, and the label below
     const box = stacks.map((st) => {

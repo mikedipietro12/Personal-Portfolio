@@ -415,7 +415,7 @@
   /* The condensed bold of the DESIGN | ART tag, so the longest word (COLLABORATIONS, 6.9em wide) fits on one line.
      Sized to the rectangle: about 9px on a phone, up to 14px on a wide screen. */
   font-family: var(--font-condensed);
-  font-size: clamp(0.5rem, 13cqi, 0.875rem);
+  font-size: clamp(0.5rem, 12cqi, 0.875rem);
   letter-spacing: 0.06em;
   margin-right: -0.06em; /* the last letter's tracking, so the word sits truly centred */
   text-align: center;

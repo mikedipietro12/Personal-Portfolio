@@ -1,6 +1,6 @@
 ---
-// One project on the Design page: a gallery of screenshots (a black keyline appears on hover, small arrows at the
-// left and right step through them), with a museum-style placard beside it (name, fine print, plain line, one link).
+// One project on the Design page: a gallery of screenshots (a black keyline appears on hover, small arrows under
+// the picture step through them), with a museum-style placard beside it (name, fine print, plain line, one link).
 // On wide screens the placards alternate sides: right, left, right…
 // Copy, screenshots and links come from `designWorks` in src/config/site.ts.
 import { Image } from 'astro:assets';
@@ -31,28 +31,30 @@ const headingId = `exhibit-${id}`;
 const many = slides.length > 1;
 ---
 <article class="exhibit" aria-labelledby={headingId}>
-  <div class="exhibit-frame" data-gallery>
-    <div class="gallery-stack">
-      {slides.map((slide, i) => (
-        <Image
-          src={slide.src}
-          alt={slide.alt}
-          widths={[720, 1080, 1440, 2160]}
-          sizes="(min-width: 56rem) 64vw, 100vw"
-          class="exhibit-shot"
-          data-slide
-          data-active={i === 0 ? '' : undefined}
-        />
-      ))}
+  <div class="exhibit-work" data-gallery>
+    <div class="exhibit-frame">
+      <div class="gallery-stack">
+        {slides.map((slide, i) => (
+          <Image
+            src={slide.src}
+            alt={slide.alt}
+            widths={[720, 1080, 1440, 2160]}
+            sizes="(min-width: 56rem) 64vw, 100vw"
+            class="exhibit-shot"
+            data-slide
+            data-active={i === 0 ? '' : undefined}
+          />
+        ))}
+      </div>
+      <!-- Clicking the screenshot is a second way in for pointers; keyboards and screen readers use the placard link -->
+      <a class="frame-link" href={href} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
     </div>
-    <!-- Clicking the screenshot is a second way in for pointers; keyboards and screen readers use the placard link -->
-    <a class="frame-link" href={href} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
     {many && (
-      <>
-        <button type="button" class="gallery-arrow gallery-prev" data-step="-1" aria-label={`Previous screenshot of ${title}`}>←</button>
-        <button type="button" class="gallery-arrow gallery-next" data-step="1" aria-label={`Next screenshot of ${title}`}>→</button>
+      <div class="gallery-nav">
+        <button type="button" class="gallery-arrow" data-step="-1" aria-label={`Previous screenshot of ${title}`}>←</button>
+        <button type="button" class="gallery-arrow" data-step="1" aria-label={`Next screenshot of ${title}`}>→</button>
         <p class="visually-hidden" aria-live="polite" data-gallery-status></p>
-      </>
+      </div>
     )}
   </div>
   <div class="placard">
@@ -96,10 +98,11 @@ const many = slides.length > 1;
     /* Every second exhibit mirrors: placard on the left, hugging the screenshot. nth-of-type, not nth-child: Astro
        renders the gallery script after the first exhibit, which would throw the count off */
     .exhibit:nth-of-type(even) { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.1fr); }
-    .exhibit:nth-of-type(even) .exhibit-frame { grid-column: 2; grid-row: 1; }
+    .exhibit:nth-of-type(even) .exhibit-work { grid-column: 2; grid-row: 1; }
     .exhibit:nth-of-type(even) .placard { grid-column: 1; grid-row: 1; justify-self: end; }
   }
 
+  .exhibit-work { position: relative; }
   .exhibit-frame {
     position: relative;
     border-radius: var(--radius);
@@ -125,12 +128,13 @@ const many = slides.length > 1;
   }
   .frame-link { position: absolute; inset: 0; }
 
-  /* Tiny square arrows on the left and right edges, over the screenshot */
+  /* Tiny square arrows under the screenshot, so they never cover it */
+  .gallery-nav { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+  /* Wide screens: they hang below the work, so the placard still lines up with the screenshot's lower edge */
+  @media (min-width: 56rem) {
+    .gallery-nav { position: absolute; top: 100%; left: 0; }
+  }
   .gallery-arrow {
-    position: absolute;
-    top: 50%;
-    translate: 0 -50%;
-    z-index: 1;
     width: 2rem;
     height: 2rem;
     display: grid;
@@ -146,8 +150,6 @@ const many = slides.length > 1;
     cursor: pointer;
     transition: background-color 200ms var(--ease-drawer), color 200ms var(--ease-drawer);
   }
-  .gallery-prev { left: var(--space-3); }
-  .gallery-next { right: var(--space-3); }
   .gallery-arrow:hover,
   .gallery-arrow:focus-visible { background: var(--color-ink); color: var(--color-bg); }
 

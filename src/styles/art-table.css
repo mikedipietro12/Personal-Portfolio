@@ -99,7 +99,9 @@
   display: grid;
   justify-items: center;
   gap: 2px;
-  white-space: nowrap;
+  width: max-content; /* one line; phones cap the width (art-table.ts), so long names wrap */
+  text-align: center;
+  text-wrap: balance;
   pointer-events: none;
 }
 .art-label .caps-title { font-size: 0.8125rem; letter-spacing: 0.24em; }
