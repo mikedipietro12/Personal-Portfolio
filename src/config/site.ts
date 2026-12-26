@@ -292,30 +292,6 @@ export type ArtWork = {
  */
 export const artWorks: ArtWork[] = [
   {
-    id: 'ham-on-ham',
-    title: 'Ham on Ham',
-    kind: 'Mixed media, sold',
-    year: 'Summer 2026',
-    writeup: 'Part of the Ham on Ham group art show by Yeehaw Projects. This was the first art show I have participated in. My piece was inspired by my love for Looney Tunes cartoons and the absurdity of the prompt. It was the first thing that popped into my mind when RJ pitched my involvement in the show.',
-    writeupLinks: [{ text: 'Yeehaw Projects', href: links.yeehawProjects }],
-    pieces: [
-      { image: 'ham-on-ham-1911.jpg', caption: 'Final', alt: 'A cartoon pig girl in a red dress riding a ham through the air, painted in a cream oval on navy, framed by a border of vintage SPAM labels.' },
-      { image: 'ham-on-ham-1258.jpg', caption: 'First pass', alt: 'An early version on the easel: the pig girl alone on a rough cream patch over a blue painted board.' },
-      { image: 'ham-on-ham-1910.jpg', caption: 'Painted', alt: 'The finished painting flat on a work table, the pig girl riding a ham in a cream oval, acrylic paint tubes behind.' },
-      { image: 'ham-on-ham-1892.jpg', caption: 'Labels', alt: 'Close-up of SPAM can labels laid over the painted board, ready to become the frame.' },
-    ],
-  },
-  {
-    id: 'luna-and-hobbes',
-    title: 'Luna and Hobbes',
-    kind: 'Digital photos',
-    year: 'Spring 2026',
-    writeup: 'As a massive fan of Bill Watterson and Calvin and Hobbes, I figured my daughter was at the perfect age to achieve this “cover”.',
-    pieces: [
-      { image: 'final.jpg', caption: 'Final', alt: 'A comic page titled "Luna and Hobbes, inspired by Watterson": panels of a young girl in a striped shirt pulling faces, ending with a drawn panel of two parents saying "These pictures will remind us we saw trouble coming a mile away."' },
-    ],
-  },
-  {
     id: 'house-watercolour',
     title: 'Cindy House Portrait',
     kind: 'Pen and watercolour, commission',
@@ -327,27 +303,13 @@ export const artWorks: ArtWork[] = [
     ],
   },
   {
-    id: 'painting-practice',
-    title: 'Painting Practice',
-    kind: 'Acrylic and watercolour',
-    year: '2024–2026',
-    writeup: 'A collection of practice paintings from the past few years.',
+    id: 'southridge-alveole',
+    title: 'Southridge × Alvéole honey label',
+    kind: 'Watercolour, markers, digital composition',
+    year: '2026',
+    writeup: 'A collaborative label submission for the inaugural honey jar of the Southridge School bee project.',
     pieces: [
-      { image: 'painting-dd614.jpg', caption: 'Reid Sunset', note: 'Acrylic on canvas painting based on a photo I took a few years ago. One of my favourite works to date.', alt: 'A thick acrylic painting of an orange sunset behind dark mountains and clouds, reflected in the water, propped on an easel.' },
-      { image: 'painting-9575.jpg', caption: 'Bungalow', note: 'Acrylic on canvas of my favourite house in East Van.', alt: 'A painting of a white bungalow with striped awnings behind a picket fence, on an easel with the reference photo clipped above.' },
-      { image: 'painting-2263.jpg', caption: 'March to the World Cup', note: 'Some watercolour practice from summer 2026: the March to the World Cup.', alt: 'A watercolour sketchbook page of a crowd gathered under a highway overpass, red smoke rising to one side.' },
-      { image: 'painting-2733.jpg', caption: 'Summer run club', note: 'Some watercolour practice from summer 2026: our summer run club.', alt: 'A watercolour sketchbook page of six friends posing by the water, a child in a stroller in front of them.' },
-      { image: 'painting-7690.jpg', caption: 'Hoods', note: 'Part of a small run of zines I made in the spring of 2025. The ROSSO zine was a collection of photos of everyone in the neighbourhood wearing or having pops of red in their outfits. The zines came with a small 3×4 hood watercolour to commemorate this season of red.', alt: 'A scatter of small watercolour cards, each a close-up of a car headlight or tail light in pinks and oranges.' },
-      { image: 'painting-3003.jpg', caption: 'With Luna', note: 'A fun collaborative art piece with my daughter. I have been exploring how we can continue to work together to make art that we both enjoy the process of.', alt: 'A collage of a pink Beetle on a road with paper trees, pom-pom flowers and star stickers, signed Mike and Luna.' },
-    ],
-  },
-  {
-    id: 'vintage-sponsor',
-    title: 'You are not following VINTAGESPONSOR',
-    year: 'Spring 2026',
-    writeup: 'A quick collaborative video inspired by an old ’90s commercial, to launch VintageSponsor’s (forced) new Instagram handle.',
-    pieces: [
-      { image: 'vintage-sponsor.jpg', video: 'vintage-sponsor.mp4', caption: 'Video', alt: 'White capitals on a black screen: You’re not following @VintageSponsor. The lines that follow say the account was deleted after 11 years and 62,000 followers, then ask you to follow @vintagesponsordotcom.' },
+      { image: 'south-ridge-ave.jpg', caption: 'Label', alt: 'A honey jar label: hand-drawn bees and a crowned queen bee cut out like stickers over green hills and wooden hives, with label text in typewriter type.' },
     ],
   },
   {
@@ -366,16 +328,6 @@ export const artWorks: ArtWork[] = [
     ],
   },
   {
-    id: 'southridge-alveole',
-    title: 'Southridge × Alvéole honey label',
-    kind: 'Watercolour, markers, digital composition',
-    year: '2026',
-    writeup: 'A collaborative label submission for the inaugural honey jar of the Southridge School bee project.',
-    pieces: [
-      { image: 'south-ridge-ave.jpg', caption: 'Label', alt: 'A honey jar label: hand-drawn bees and a crowned queen bee cut out like stickers over green hills and wooden hives, with label text in typewriter type.' },
-    ],
-  },
-  {
     id: 'les-misfits-jersey',
     title: 'Les Misfits bike jersey',
     kind: 'Digital (Procreate)',
@@ -384,6 +336,54 @@ export const artWorks: ArtWork[] = [
     pieces: [
       { image: 'les-misfits-jersey.jpg', caption: 'Final', alt: 'An oval illustration in a clean ligne-claire style of a cheerful cyclist in a yellow jersey waving, a baguette strapped to his back, on a dirt road through vineyards.' },
       { image: 'les-misfits-sketches.jpg', caption: 'Sketches', alt: 'An open sketchbook with pen studies for the jersey: the cyclist’s head from several angles, a side view of him riding with a baguette in his backpack, and the waving rider coming down the road past a fence post.' },
+    ],
+  },
+  {
+    id: 'ham-on-ham',
+    title: 'Ham on Ham',
+    kind: 'Mixed media, sold',
+    year: 'Summer 2026',
+    writeup: 'Part of the Ham on Ham group art show by Yeehaw Projects. This was the first art show I have participated in. My piece was inspired by my love for Looney Tunes cartoons and the absurdity of the prompt. It was the first thing that popped into my mind when RJ pitched my involvement in the show.',
+    writeupLinks: [{ text: 'Yeehaw Projects', href: links.yeehawProjects }],
+    pieces: [
+      { image: 'ham-on-ham-1911.jpg', caption: 'Final', alt: 'A cartoon pig girl in a red dress riding a ham through the air, painted in a cream oval on navy, framed by a border of vintage SPAM labels.' },
+      { image: 'ham-on-ham-1258.jpg', caption: 'First pass', alt: 'An early version on the easel: the pig girl alone on a rough cream patch over a blue painted board.' },
+      { image: 'ham-on-ham-1910.jpg', caption: 'Painted', alt: 'The finished painting flat on a work table, the pig girl riding a ham in a cream oval, acrylic paint tubes behind.' },
+      { image: 'ham-on-ham-1892.jpg', caption: 'Labels', alt: 'Close-up of SPAM can labels laid over the painted board, ready to become the frame.' },
+    ],
+  },
+  {
+    id: 'vintage-sponsor',
+    title: 'You are not following VINTAGESPONSOR',
+    year: 'Spring 2026',
+    writeup: 'A quick collaborative video inspired by an old ’90s commercial, to launch VintageSponsor’s (forced) new Instagram handle.',
+    pieces: [
+      { image: 'vintage-sponsor.jpg', video: 'vintage-sponsor.mp4', caption: 'Video', alt: 'White capitals on a black screen: You’re not following @VintageSponsor. The lines that follow say the account was deleted after 11 years and 62,000 followers, then ask you to follow @vintagesponsordotcom.' },
+    ],
+  },
+  {
+    id: 'luna-and-hobbes',
+    title: 'Luna and Hobbes',
+    kind: 'Digital photos',
+    year: 'Spring 2026',
+    writeup: 'As a massive fan of Bill Watterson and Calvin and Hobbes, I figured my daughter was at the perfect age to achieve this “cover”.',
+    pieces: [
+      { image: 'final.jpg', caption: 'Final', alt: 'A comic page titled "Luna and Hobbes, inspired by Watterson": panels of a young girl in a striped shirt pulling faces, ending with a drawn panel of two parents saying "These pictures will remind us we saw trouble coming a mile away."' },
+    ],
+  },
+  {
+    id: 'painting-practice',
+    title: 'Painting Practice',
+    kind: 'Acrylic and watercolour',
+    year: '2024–2026',
+    writeup: 'A collection of practice paintings from the past few years.',
+    pieces: [
+      { image: 'painting-dd614.jpg', caption: 'Reid Sunset', note: 'Acrylic on canvas painting based on a photo I took a few years ago. One of my favourite works to date.', alt: 'A thick acrylic painting of an orange sunset behind dark mountains and clouds, reflected in the water, propped on an easel.' },
+      { image: 'painting-9575.jpg', caption: 'Bungalow', note: 'Acrylic on canvas of my favourite house in East Van.', alt: 'A painting of a white bungalow with striped awnings behind a picket fence, on an easel with the reference photo clipped above.' },
+      { image: 'painting-2263.jpg', caption: 'March to the World Cup', note: 'Some watercolour practice from summer 2026: the March to the World Cup.', alt: 'A watercolour sketchbook page of a crowd gathered under a highway overpass, red smoke rising to one side.' },
+      { image: 'painting-2733.jpg', caption: 'Summer run club', note: 'Some watercolour practice from summer 2026: our summer run club.', alt: 'A watercolour sketchbook page of six friends posing by the water, a child in a stroller in front of them.' },
+      { image: 'painting-7690.jpg', caption: 'Hoods', note: 'Part of a small run of zines I made in the spring of 2025. The ROSSO zine was a collection of photos of everyone in the neighbourhood wearing or having pops of red in their outfits. The zines came with a small 3×4 hood watercolour to commemorate this season of red.', alt: 'A scatter of small watercolour cards, each a close-up of a car headlight or tail light in pinks and oranges.' },
+      { image: 'painting-3003.jpg', caption: 'With Luna', note: 'A fun collaborative art piece with my daughter. I have been exploring how we can continue to work together to make art that we both enjoy the process of.', alt: 'A collage of a pink Beetle on a road with paper trees, pom-pom flowers and star stickers, signed Mike and Luna.' },
     ],
   },
   {
